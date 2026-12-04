@@ -11,10 +11,9 @@ module.exports = {
       PORT: 3000,
       MONGODB_URI: process.env.MONGODB_URI,
       JWT_SECRET: process.env.JWT_SECRET,
-      STEPFUN_API_KEY: process.env.STEPFUN_API_KEY,
-      STEPFUN_BASE_URL: process.env.STEPFUN_BASE_URL,
-      STEPFUN_MODEL: process.env.STEPFUN_MODEL,
-      STEPFUN_ASR_MODEL: process.env.STEPFUN_ASR_MODEL,
+      DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY,
+      DEEPSEEK_BASE_URL: process.env.DEEPSEEK_BASE_URL,
+      DEEPSEEK_MODEL: process.env.DEEPSEEK_MODEL,
     }
   }]
 }; 

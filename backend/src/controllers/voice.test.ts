@@ -3,13 +3,13 @@ import { Response } from 'express'
 import { expenseFromVoice } from './voice'
 import { AuthenticatedRequest } from '../middlewares/auth'
 import { Tag } from '../models/tag'
-import { transcribeAudio } from '../services/stepfun/asr'
-import { parseExpenseText } from '../services/stepfun/parseExpense'
+import { transcribeAudio } from '../services/deepseek/asr'
+import { parseExpenseText } from '../services/deepseek/parseExpense'
 import { resolveExpenseCategoryId } from '../services/voice/resolveCategory'
 
 jest.mock('../models/tag', () => ({ Tag: { find: jest.fn() } }))
-jest.mock('../services/stepfun/asr')
-jest.mock('../services/stepfun/parseExpense')
+jest.mock('../services/deepseek/asr')
+jest.mock('../services/deepseek/parseExpense')
 jest.mock('../services/voice/resolveCategory')
 
 const mockedFind = Tag.find as jest.Mock
