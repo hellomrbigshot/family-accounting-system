@@ -9,6 +9,29 @@ ab_begin_scenario "auth"
 ab open "$E2E_BASE_URL/login"
 ab wait 800
 ab_assert_text "家庭账本"
+ab eval '(async () => {
+  const button = document.querySelector("button[type=submit]")
+  if (getComputedStyle(button).backgroundColor !== "rgb(22, 78, 67)") throw Error("login theme")
+  const links = document.querySelectorAll("link[rel=manifest]")
+  if (links.length !== 1) throw Error("expected one manifest")
+  const manifest = await (await fetch(links[0].href)).json()
+  if (!manifest.icons.some(icon => icon.purpose === "maskable")) throw Error("missing maskable icon")
+  const apple = document.querySelector("link[rel=apple-touch-icon]")
+  const favicons = [...document.querySelectorAll("link[rel=icon]")]
+  if (favicons.length !== 2 || !favicons.some(link => link.href === document.querySelector("#app img").src)) throw Error("missing brand icon")
+  for (const link of favicons) {
+    const img = new Image()
+    img.src = link.href
+    await img.decode()
+  }
+  for (const icon of [...manifest.icons, {src:apple.href, sizes:"180x180"}]) {
+    const img = new Image()
+    img.src = icon.src
+    await img.decode()
+    if (img.naturalWidth+"x"+img.naturalHeight !== icon.sizes) throw Error(icon.src)
+  }
+  return "PASS:login and install icons"
+})()'
 ab find placeholder "请输入房间号" fill "$E2E_ROOM_NUMBER"
 ab find placeholder "请输入密码" fill "wrong-password"
 ab find role button click --name "登录"

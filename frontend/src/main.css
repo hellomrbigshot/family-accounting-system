@@ -8,18 +8,23 @@
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-body: 'Inter', system-ui, -apple-system, sans-serif;
     
-    /* 温暖配色系统 */
-    --color-warm-50: #fff7ed;
-    --color-warm-100: #ffedd5;
-    --color-warm-200: #fed7aa;
-    --color-warm-300: #fdba74;
-    --color-warm-400: #fb923c;
-    --color-warm-500: #f97316;
-    --color-warm-600: #ea580c;
-    --color-warm-700: #c2410c;
-    --color-warm-800: #9a3412;
-    --color-warm-900: #7c2d12;
-    
+    /* 旧组件的 warm 变量与 Tailwind 共用主色板 */
+    --color-warm-50: theme('colors.primary.50');
+    --color-warm-100: theme('colors.primary.100');
+    --color-warm-200: theme('colors.primary.200');
+    --color-warm-300: theme('colors.primary.300');
+    --color-warm-400: theme('colors.primary.400');
+    --color-warm-500: theme('colors.primary.500');
+    --color-warm-600: theme('colors.primary.600');
+    --color-warm-700: theme('colors.primary.700');
+    --color-warm-800: theme('colors.primary.800');
+    --color-warm-900: theme('colors.primary.900');
+    --canvas: var(--color-warm-50);
+    --mint: var(--color-warm-100);
+    --forest: var(--color-warm-600);
+    --ink: var(--color-warm-900);
+    --muted: #596e66;
+
     /* 辅助色 - 深绿（数据强调） */
     --color-accent-green: #059669;
     --color-accent-green-light: #10b981;
@@ -53,7 +58,7 @@
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
     --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    --shadow-warm: 0 10px 15px -3px rgba(249, 115, 22, 0.1), 0 4px 6px -2px rgba(249, 115, 22, 0.05);
+    --shadow-warm: 0 10px 15px -3px rgba(22, 78, 67, 0.1), 0 4px 6px -2px rgba(22, 78, 67, 0.05);
     
     font-family: var(--font-body);
     line-height: 1.6;
@@ -63,9 +68,13 @@
   }
 
   body {
+    --van-primary-color: var(--forest);
+    --van-background: var(--canvas);
+    --van-field-placeholder-text-color: var(--muted);
     margin: 0;
     min-width: 320px;
-    background: linear-gradient(to bottom, var(--color-warm-50), #ffffff);
+    background: var(--canvas);
+    color: var(--ink);
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -177,14 +186,6 @@
   }
   
   /* 渐变背景 */
-  .gradient-warm {
-    background: linear-gradient(135deg, var(--color-warm-400) 0%, var(--color-warm-600) 100%);
-  }
-  
-  .gradient-warm-subtle {
-    background: linear-gradient(135deg, var(--color-warm-50) 0%, #ffffff 100%);
-  }
-  
   .gradient-success {
     background: linear-gradient(135deg, var(--color-accent-green-light) 0%, var(--color-accent-green) 100%);
   }
@@ -194,52 +195,22 @@
   }
 }
 
-/* 首页悬浮操作按钮：统一尺寸，分别配色 */
-.home-floating-action {
-  --van-floating-bubble-size: 56px;
-  --van-floating-bubble-icon-size: 24px;
-  --van-floating-bubble-z-index: 1000;
-}
+body input::placeholder, body textarea::placeholder {color:var(--muted)}
 
-.home-floating-action .van-icon {
-  color: white !important;
-}
-
-.home-floating-action--add {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%) !important;
-}
-
-.home-floating-action--add:active {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%) !important;
-}
-
-.home-floating-action--voice {
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
-}
-
-.home-floating-action--voice:active,
-.home-floating-action--voice.home-floating-action--recording {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
-}
-
-.home-floating-action--voice.home-floating-action--processing {
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important;
-}
-
-/* 全局悬浮按钮样式 - 应用于 teleported 组件（未使用 home-floating-action 时的兜底） */
-.van-floating-bubble:not(.home-floating-action) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%) !important;
-  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35), 0 4px 12px rgba(249, 115, 22, 0.2) !important;
+/* 全局悬浮按钮样式 - 应用于 teleported 组件 */
+.van-floating-bubble {
+  background: var(--forest) !important;
+  box-shadow: 0 8px 24px rgba(22, 78, 67, 0.35), 0 4px 12px rgba(22, 78, 67, 0.2) !important;
   border: 2px solid rgba(255, 255, 255, 0.3) !important;
   /* transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; */
 }
 
-.van-floating-bubble:not(.home-floating-action):active {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%) !important;
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3), 0 2px 6px rgba(249, 115, 22, 0.15) !important;
+.van-floating-bubble:active {
+  background: var(--color-warm-700) !important;
+  box-shadow: 0 4px 12px rgba(22, 78, 67, 0.3), 0 2px 6px rgba(22, 78, 67, 0.15) !important;
 }
 
-.van-floating-bubble:not(.home-floating-action) .van-icon {
+.van-floating-bubble .van-icon {
   color: white !important;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
 }
@@ -273,4 +244,62 @@
 
 .van-floating-bubble .van-icon {
   filter: none !important;
-} 
+}
+/* 与首页共用的账本页面色板 */
+.ledger-page {
+  max-width: 720px;
+  color: var(--ink);
+  --color-accent-green-light: var(--forest);
+  --van-primary-color: var(--forest);
+}
+.ledger-page h1 {color:#163f38;font-size:23px;margin-top:7px}
+.ledger-page .van-button--primary {background:var(--forest)!important;border-radius:16px}
+.ledger-tabs {display:flex;gap:5px;background:var(--mint);border-radius:18px;padding:5px;margin-bottom:16px}
+.ledger-tabs button {flex:1;color:#345f51;padding:9px 0;font-size:14px;border-radius:14px}
+.ledger-tabs button[aria-pressed=true],.ledger-tabs button:hover {background:white;color:#174139;font-weight:600}
+.ledger-day {font-weight:600;color:#366757;font-size:13px;padding:9px 12px;background:#eef4ef;border-radius:12px}
+
+.manager {padding:16px;color:#204c40}
+.manager-head,.manager-row,.manager-name {display:flex;align-items:center;gap:10px}
+.manager-head {margin-bottom:18px}
+.manager-head input {border-radius:13px;background:var(--canvas);padding:11px;flex:1;min-width:0;font-size:15px}
+.manager-head button {background:var(--forest);color:white;padding:11px;border-radius:14px;white-space:nowrap;font-size:14px}
+.manager h2 {font-size:15px;font-weight:600;margin:16px 0 9px}
+.manager small {background:#edf3ee;color:#316352;padding:2px 8px;border-radius:14px}
+.manager-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.manager-row {background:var(--canvas);border-radius:13px}
+.manager-name {flex:1;min-width:0;text-align:left;padding:9px 0 9px 12px;min-height:52px;overflow-wrap:anywhere;color:#233d35;font-size:15px}
+.manager-options {width:44px;height:48px;flex:none}
+.manager-row:hover {background:#eaf3ed}
+.category-symbol {background:#e5eee6;display:grid;place-items:center;border-radius:11px;width:34px;height:34px;flex:none;font-size:18px}
+.manager-sheet button {display:block;width:100%;padding:15px;color:var(--forest)}
+.manager-sheet button:last-child {color:#a84d36}
+.manager-danger,.manager-edit {background:#b34c38;color:white;padding:0 14px}
+.manager-edit {background:var(--forest)}
+.manager-empty {text-align:center;padding:22px;color:var(--muted)}
+@media(min-width:768px){
+  .manager-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .management .ledger-page {max-width:960px}
+}
+
+.manager-editor.van-popup {
+  --van-primary-color:var(--forest);
+  --van-cell-group-inset-padding:0;
+  --van-field-label-width:5em;
+  max-width:600px;
+  margin:auto;
+  right:0;
+}
+.manager-editor .van-cell-group--inset {margin-inline:0;flex-shrink:0}
+.manager-editor .van-field {border-radius:14px;background:#f5f7f4}
+.manager-editor .choice-grid {background:#f6f8f5;gap:9px;padding:10px}
+.manager-editor .icon-choice {background:#fff}
+.manager-editor .choice-button.is-selected,.manager-editor .choice-button:focus-visible {outline:2px solid var(--forest);outline-offset:2px}
+.manager-footer {display:flex;gap:10px;position:sticky;bottom:0;background:white;padding:14px 0 max(10px,env(safe-area-inset-bottom))}
+.manager-footer .van-button {flex:1;border-radius:16px;background:#edf3ee;color:var(--forest)}
+.manager-footer .van-button--primary {background:var(--forest);color:white}
+.van-picker .van-picker__confirm {color:var(--forest)}
+
+.app-prompt-actions .van-button {border-radius:16px;font-weight:600}
+.app-prompt-actions .van-button--default {background:var(--mint);color:var(--forest)}
+.app-prompt-actions .van-button--primary {background:var(--forest);color:white}

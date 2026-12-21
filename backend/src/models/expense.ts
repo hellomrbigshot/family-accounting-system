@@ -1,6 +1,7 @@
 import { Schema, model } from 'mongoose';
 
 export interface IExpense {
+  clientRequestId?: string
   userId: Schema.Types.ObjectId;
   date: Date;
   category: Schema.Types.ObjectId;
@@ -13,6 +14,7 @@ export interface IExpense {
 }
 
 const expenseSchema = new Schema<IExpense>({
+  clientRequestId: { type: String, immutable: true },
   userId: {
     type: Schema.Types.ObjectId,
     ref: 'User',
@@ -47,6 +49,10 @@ const expenseSchema = new Schema<IExpense>({
 }, {
   timestamps: true
 });
+
+expenseSchema.index({ userId: 1, clientRequestId: 1 }, {
+  unique: true, partialFilterExpression: { clientRequestId: { $type: 'string' } }
+})
 
 // 创建索引以提高查询性能
 expenseSchema.index({ userId: 1, date: -1 });

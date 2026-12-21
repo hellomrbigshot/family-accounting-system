@@ -27,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   show: boolean;
   isRecording: boolean;
   processing: boolean;

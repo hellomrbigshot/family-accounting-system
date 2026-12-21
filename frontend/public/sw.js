@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 const CACHE_NAME = 'family-accounting-v0-0-53';
-=======
-const CACHE_NAME = 'family-accounting-v0-0-13';
->>>>>>> 4cd402c1cd8712e8b30ed383f3a8c2ce56fee218
 const OFFLINE_URL = '/offline.html';
 
 // 需要预缓存的资源
@@ -11,10 +7,14 @@ const urlsToCache = [
   '/index.html',
   '/offline.html',
   '/manifest.json',
-  '/icons/icon-72x72.png',
-  '/icons/icon-152x152.png',
-  '/icons/icon-192x192.png',
-  '/icons/icon-512x512.png'
+  '/favicon.svg?icon=house-yuan',
+  '/favicon.ico?icon=house-yuan',
+  '/apple-touch-icon.png?icon=house-yuan',
+  '/icons/maskable-512.png?icon=house-yuan',
+  '/icons/icon-72x72.png?icon=house-yuan',
+  '/icons/icon-152x152.png?icon=house-yuan',
+  '/icons/icon-192x192.png?icon=house-yuan',
+  '/icons/icon-512x512.png?icon=house-yuan'
 ];
 
 // 需要动态缓存的资源类型

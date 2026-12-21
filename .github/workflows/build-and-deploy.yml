@@ -35,6 +35,11 @@ jobs:
     - name: Install dependencies
       run: pnpm install --frozen-lockfile
 
+    - name: Run regression tests
+      run: |
+        pnpm --dir backend exec jest --runInBand
+        node --experimental-strip-types --test frontend/tests/*.test.mjs
+
     - name: Check if version was manually updated
       id: version-check
       run: |

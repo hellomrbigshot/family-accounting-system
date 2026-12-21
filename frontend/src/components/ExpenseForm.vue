@@ -9,7 +9,7 @@
   >
     <div class="h-full flex flex-col">
       <!-- 头部 -->
-      <div class="flex justify-between items-center p-6 border-b border-warm-200 bg-gradient-warm-subtle">
+      <div class="flex justify-between items-center p-6 border-b border-warm-200 bg-primary-50">
         <h2 class="text-xl font-display font-bold text-gray-900">{{ isEditMode ? '编辑支出' : '新增支出' }}</h2>
         <van-icon name="cross" size="22" class="text-gray-600 hover:text-warm-600 cursor-pointer transition-colors" @click="handleClose" />
       </div>
@@ -26,7 +26,7 @@
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-3 mb-1.5">
-                <p class="text-xs font-semibold text-indigo-700/90 tracking-wide">语音识别</p>
+                <p class="text-xs font-semibold text-primary-700 tracking-wide">语音识别</p>
                 <button
                   type="button"
                   class="voice-rerecord-btn"
@@ -711,8 +711,8 @@ const handleAmountFieldBlur = () => {
 .voice-result-card {
   padding: 1rem;
   border-radius: 1rem;
-  border: 1px solid rgba(99, 102, 241, 0.14);
-  background: linear-gradient(135deg, rgba(238, 242, 255, 0.95) 0%, rgba(245, 243, 255, 0.9) 100%);
+  border: 1px solid rgba(22, 78, 67, 0.14);
+  background: var(--mint);
 }
 
 .voice-result-card__icon {
@@ -724,7 +724,7 @@ const handleAmountFieldBlur = () => {
   flex-shrink: 0;
   border-radius: 0.75rem;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  background: var(--forest);
 }
 
 .voice-rerecord-btn {
@@ -733,9 +733,9 @@ const handleAmountFieldBlur = () => {
   gap: 0.25rem;
   padding: 0.25rem 0.625rem;
   border-radius: 9999px;
-  border: 1px solid rgba(99, 102, 241, 0.18);
+  border: 1px solid rgba(22, 78, 67, 0.18);
   background: rgba(255, 255, 255, 0.72);
-  color: #4338ca;
+  color: var(--forest);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
@@ -744,8 +744,8 @@ const handleAmountFieldBlur = () => {
 
 .voice-rerecord-btn:active:not(:disabled) {
   background: #fff;
-  border-color: rgba(99, 102, 241, 0.32);
-  color: #3730a3;
+  border-color: rgba(22, 78, 67, 0.32);
+  color: var(--color-warm-700);
 }
 
 .voice-rerecord-btn--disabled,
@@ -772,7 +772,7 @@ const handleAmountFieldBlur = () => {
 :deep(.van-field:focus-within) {
   background: white;
   border-color: var(--color-warm-400);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+  box-shadow: 0 0 0 3px rgba(22, 78, 67, 0.1);
 }
 
 :deep(.van-field__control) {
@@ -793,14 +793,14 @@ const handleAmountFieldBlur = () => {
 }
 
 :deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
+  background: var(--forest);
   border: none;
   box-shadow: var(--shadow-warm);
   font-weight: 600;
 }
 
 :deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
+  background: var(--color-warm-700);
 }
 
 :deep(.van-switch--on) {

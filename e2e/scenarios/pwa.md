@@ -1,7 +1,7 @@
 # PWA — VERIFY 步骤
 
 > AC 定义：[workflow/history/features/pwa/SPEC.md](../../workflow/history/features/pwa/SPEC.md)  
-> 测试映射：[TEST-CATALOG.md](../TEST-CATALOG.md) · pwa 段（verify-only，不纳入 `pnpm test:e2e`）
+> 测试映射：[TEST-CATALOG.md](../TEST-CATALOG.md) · pwa 段（smoke 覆盖检查入口，真实安装和升级单独验证）
 
 ## AC-1：安装提示
 
@@ -22,10 +22,21 @@
 2. 部署新版本（或本地 `pnpm build` + preview 并修改 SW 缓存键）。
 3. 切回已打开标签页或重新访问，期望出现「发现新版本」提示，展示当前版本与新版本号。
 4. 点击「稍后更新」，期望弹窗关闭，应用仍可用。
-5. 再次触发更新提示，点击「立即更新」，期望页面刷新并加载新版本。
+5. 当天再次切回前台，应无自动提示。进入「更多」点击「查看更新」可再次弹出。模拟次日后返回前台，可重新提示。
+6. 选择「立即更新」，确认当前页在 controllerchange 后刷新，新 worker 为 activated 且 waiting 已清空。关闭所有窗口后浏览器也可能自行激活等待中的版本。
+7. 开发环境在助手输入草稿或使用模拟麦克风录音时触发 pwa.showUpdate，应等清空草稿并失焦或取消录音后才出现。手动表单和待确认回执同样应延后。
+8. 生产模式前台停留 30 分钟，检查 sw.js 是否被重新检查。首次安装无升级提示，未联网时「更多」检查入口给出离线反馈。
 
 **无法自动化的常见原因**：SW 更新时序、缓存策略、预览环境与生产不一致。
 
 ## 记录方式
 
 手动 VERIFY 后，在 PR 或 `workflow/current/VERIFY.md` 中注明浏览器与设备、验证日期、AC-1 / AC-2 各自结果。
+
+## 主题与资源复核
+1. 查看登录、注册、离线页和安装、更新弹窗，核对森林绿账本图形。开发环境可用 DEV 桥触发 pwa.showInstall 和 pwa.showUpdate 检查外观。
+2. 在独立 localhost 端口预览生产包。检查激活的 Service Worker 和 Cache Storage 中的清单、SVG / ICO、Apple、普通及可遮罩图标。
+3. 真机安装与升级后检查系统桌面的图标裁切和缓存。DEV 提示模拟不覆盖这一步。
+
+## 家庭账本图标
+查看登录、注册、离线页和安装更新提示，确认白色房屋轮廓内为薄荷绿人民币符号，首页 AI 功能保留星标。生产预览等待 Service Worker 接管，断网读取清单并解码所有带版本参数的图标。检查遮罩图标的前景完整落在居中直径 80% 的圆内。

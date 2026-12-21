@@ -16,6 +16,12 @@ import { useTagStore } from '@/stores/tag'
 import { e2ePwaState } from './state'
 import { e2eRegister } from './bridge'
 
+function assertPayload(value: unknown): asserts value is Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new TypeError('Expected an object payload')
+  }
+}
+
 function firstExpenseCategoryId(pinia: Pinia) {
   const categoryStore = useCategoryStore(pinia)
   const cat = categoryStore.availableCategories.find((c) => c.type === 'expense')
@@ -58,7 +64,8 @@ export function registerE2EHandlers(pinia: Pinia) {
     if (!ok) throw new Error('budget save failed')
   })
 
-  e2eRegister('home.createExpense', async (payload: Record<string, unknown>) => {
+  e2eRegister('home.createExpense', async (payload: unknown) => {
+    assertPayload(payload)
     await ensureCategories(pinia)
     const expenseStore = useExpenseStore(pinia)
     const category =
@@ -165,6 +172,7 @@ export function registerE2EHandlers(pinia: Pinia) {
     await categoryApi.create({
       name: String(name),
       icon: String(icon || '📁'),
+      isSystem: false,
       type: 'expense',
     })
     await useCategoryStore(pinia).fetchCategories()
@@ -190,7 +198,8 @@ export function registerE2EHandlers(pinia: Pinia) {
     await useCategoryStore(pinia).fetchCategories()
   })
 
-  e2eRegister('tags.create', async (payload: Record<string, unknown>) => {
+  e2eRegister('tags.create', async (payload: unknown) => {
+    assertPayload(payload)
     const tagStore = useTagStore(pinia)
     const type = payload.type === 'temporary' ? 'temporary' : 'normal'
     await tagStore.createTag({

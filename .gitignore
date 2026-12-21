@@ -81,8 +81,6 @@ frontend/dist
 frontend/node_modules
 frontend/.env.local
 frontend/.env.*.local
-frontend/auto-imports.d.ts
-frontend/components.d.ts
 
 # Backend specific
 backend/node_modules

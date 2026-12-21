@@ -19,7 +19,7 @@
       >
         <div
           v-for="item in virtualItems"
-          :key="item.key"
+          :key="String(item.key)"
           :ref="measureElement"
           :data-index="item.index"
           :style="{
@@ -30,6 +30,8 @@
             transform: `translateY(${item.start - scrollMargin}px)`
           }"
         >
+          <div v-if="item.index === 0 || expenses[item.index-1].date.slice(0,10) !== expenses[item.index].date.slice(0,10)"
+            class="ledger-day">{{ expenses[item.index].date.slice(0,10) }}</div>
           <ExpenseListItem
             :expense="expenses[item.index]"
             :show-delete="showDelete"
@@ -63,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import ExpenseListItem from '@/components/ExpenseListItem.vue'
 
@@ -127,8 +130,8 @@ const rowVirtualizer = useVirtualizer(
 const virtualItems = computed(() => rowVirtualizer.value.getVirtualItems())
 const totalSize = computed(() => rowVirtualizer.value.getTotalSize())
 
-const measureElement = (el: Element | null) => {
-  if (!el) return
+const measureElement = (el: Element | ComponentPublicInstance | null) => {
+  if (!(el instanceof Element)) return
   rowVirtualizer.value.measureElement(el)
 }
 

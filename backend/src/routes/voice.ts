@@ -1,3 +1,4 @@
+import { assistant } from '../controllers/assistant';
 import { Router } from 'express';
 import multer from 'multer';
 import { auth } from '../middlewares/auth';
@@ -12,6 +13,7 @@ const upload = multer({
 });
 
 router.use(auth);
+router.post('/assistant', upload.single('audio'), assistant);
 router.post('/expense-from-voice', upload.single('audio'), expenseFromVoice);
 
 export default router;

@@ -1,44 +1,25 @@
 <template>
-  <div class="min-h-screen">
-    <div class="mx-auto px-4 pb-6 pt-2">
-      <div class="mb-6">
+  <div class="management">
+    <div class="ledger-page mx-auto px-4 pb-6 pt-2">
+      <div class="mb-4">
         <PageHeader
-          title="分类管理"
-          description="管理您的支出分类和标签，方便记录日常开销"
+          title="分类与标签"
+          description="点名称查账，点右侧菜单管理。"
         />
       </div>
 
-      <!-- Tab 切换 -->
-      <div class="border-b border-warm-200 mb-6">
-        <nav class="-mb-px flex space-x-8">
-          <button
-            v-for="tab in tabs"
-            :key="tab.id"
-            :class="[
-              'whitespace-nowrap py-4 px-1 border-b-2 font-semibold text-sm transition-all duration-200 relative',
-              activeTab === tab.id
-                ? 'border-warm-500 text-warm-600'
-                : 'border-transparent text-gray-500 hover:text-warm-500 hover:border-warm-300'
-            ]"
-            @click="activeTab = tab.id"
-          >
-            {{ tab.name }}
-            <span
-              v-if="activeTab === tab.id"
-              class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-warm-500 to-warm-600 rounded-full"
-            ></span>
-          </button>
-        </nav>
-      </div>
-
+      <nav class="ledger-tabs">
+        <button v-for="tab in tabs" :key="tab.id" :aria-pressed="activeTab === tab.id"
+          @click="activeTab=tab.id">{{ tab.name }}</button>
+      </nav>
       <!-- 分类管理 -->
       <transition name="tab" mode="out-in">
-        <CategoryList v-show="activeTab === 'categories'" key="categories" />
+        <CategoryList v-if="activeTab === 'categories'" key="categories" />
       </transition>
 
       <!-- 标签管理 -->
       <transition name="tab" mode="out-in">
-        <TagList v-show="activeTab === 'tags'" key="tags" />
+        <TagList v-if="activeTab === 'tags'" key="tags" />
       </transition>
     </div>
   </div>
@@ -54,7 +35,7 @@ const tabs = [
   { id: 'categories', name: '分类管理' },
   { id: 'tags', name: '标签管理' }
 ];
-const activeTab = ref('categories');
+const activeTab = ref(useRoute().query.tab === 'tags' ? 'tags' : 'categories');
 </script>
 
 <style scoped>
@@ -75,13 +56,13 @@ const activeTab = ref('categories');
 }
 
 :deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
+  background: var(--forest);
   border: none;
   box-shadow: var(--shadow-warm);
 }
 
 :deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
+  background: var(--color-warm-700);
 }
 
 :deep(.van-button--danger) {
