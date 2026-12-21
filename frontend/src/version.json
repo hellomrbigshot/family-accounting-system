@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
-  "buildTime": "2026-12-21T10:10:52.333Z",
-  "buildNumber": "local",
-  "gitCommit": "feat/ai-accounting-3b79f87",
-  "environment": "local"
+  "version": "1.0.1",
+  "buildTime": "2026-12-21T15:48:52.974Z",
+  "buildNumber": "60",
+  "gitCommit": "main-016d100",
+  "environment": "ci"
 }
