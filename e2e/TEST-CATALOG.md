@@ -117,6 +117,7 @@ AC 定义：[voice/SPEC.md](../workflow/history/features/voice/SPEC.md)。
 | AC-1 报表入口 | [reports.md](scenarios/reports.md) | `smoke.sh`：「支出分析」 | smoke |
 | AC-2 图表 / 统计 | [reports.md](scenarios/reports.md) | — | verify-only |
 | AC-3 加载态 | [reports.md](scenarios/reports.md) | — | verify-only |
+| AC-4 报表配色 | [reports.md](scenarios/reports.md) | ledger.sh 核对趋势柱两档绿色及两张环图的分类图例 | automated |
 
 ## pwa
 
@@ -161,6 +162,17 @@ CI 不跑 E2E；本地 / 发版前执行。
 | AC-8 | automated | assistant.sh 暂停解析，模拟离页取消和 Cookie 变化，确认无新增写入 |
 | AC-9 | automated | expenseStats.test.ts 验证多分类 ObjectId 条件与非法输入，分页合计另用临时数据库复核 |
 | AC-10 | verify-only | [部署检查](scenarios/assistant.md)，实际触发依赖 GitHub 和生产环境，避免测试发布 |
+| AC-11 | automated | assistant.test.ts 覆盖阈值解析与追问，expenseStats.test.ts 断言先按单笔筛选再聚合，assistant.sh 回归原问题 |
+| AC-12 | automated | assistant.sh 检查条件和全部明细链接，ledger.sh 核对统计请求、分组下钻及分页金额条件；[边界复核](scenarios/assistant.md) |
+| AC-13 | automated | queryPlan.test.ts、expenseStats.test.ts 检查时段和多条件匹配，ledger.sh 核对统计、明细与分页的标签、金额、备注和额外支出条件 |
+| AC-14 | automated | assistant.sh 检查按天和仅日常不重复调用模型，queryPlan.test.ts 检查追问与清除 |
+| AC-15 | automated | queryPlan.test.ts 检查不支持的口径、跨家庭标签与未落实的条件，另见[场景](scenarios/assistant.md) |
+| AC-16 | automated | queryPlan.test.ts、expenseStats.test.ts 检查分类、标签、排除、区间并集与交集 |
+| AC-17 | automated | ledger.sh 检查单笔链接与分类占比，ledgerMath.test.mjs 检查笔数排行，expenseStats.test.ts 检查先筛选再排名 |
+| AC-18 | automated | ledgerMath.test.mjs 验证跨年周、季度、零消费周期及均值，ledger.sh 检查半年月均 |
+| AC-19 | automated | queryPlan.test.ts 检查比较日期，ledgerMath.test.mjs 覆盖增量、增幅及零基期，ledger.sh 核对两期明细链接 |
+| AC-20 | automated | assistant.sh、ledger.sh 覆盖追问与明细，queryPlan.test.ts 检查歧义及条件继承，另见[隔离复核](scenarios/assistant.md) |
+| AC-21 | automated | queryPlan.test.ts 核对带引号的追问、清除排行、离散金额、千分位多区间、分类占比及指定月份对比 |
 
 ### 首页对话改版
 

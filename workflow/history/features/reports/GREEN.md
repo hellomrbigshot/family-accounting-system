@@ -26,3 +26,6 @@
 ## 结论
 
 - [x] **full-green** — 追溯补档完成
+
+## 分析页配色统一
+AC-4 已登记至 TEST-CATALOG.md。pnpm build 与 pnpm test:e2e 五组通过，ledger.sh 检查两档趋势柱颜色和分类图例跨图一致性。[手机视口验证](../../../../e2e/scenarios/reports.md)覆盖日、周、月和页面底色。样例只有一个月，月图仅显示最高柱。未验证安卓真机系统栏。

@@ -36,18 +36,18 @@
         <p class="question">{{ turn.text }}</p>
         <div v-if="turn.report" class="panel result">
           <small>{{ turn.report.range }}</small>
-          <h3>{{ turn.report.count }} 笔 · ¥{{ turn.report.total }}</h3>
+          <h3 v-if="turn.report.advanced">{{ turn.report.headline }}</h3>
+          <h3 v-else>{{ turn.report.count }} 笔 · ¥{{ turn.report.total }}</h3>
           <p>{{ turn.report.insight }}</p>
-          <div class="bars" :class="{expanded:turn.expanded}">
-            <router-link v-for="row in turn.report.rows" :key="row.key" :to="row.detail" class="bar">
-              <span>{{ row.label }}</span><div><i :style="{width: row.width + '%'}"></i></div>
-              <span>¥{{ row.value }} ›</span>
-            </router-link>
-          </div>
-          <button v-if="turn.report.rows.length > 5" @click="turn.expanded = !turn.expanded">{{ turn.expanded ? '收起' : '展开全部' }}</button>
+          <router-link v-if="turn.report.count && !turn.report.comparing" class="amount-detail" :to="turn.report.detail">
+            {{ turn.report.entries ? '查看入选的 '+turn.report.count+' 笔' : '查看全部匹配明细' }} ›
+          </router-link>
+          <LedgerRows compact :report="turn.report"/>
           <div v-if="turn.id === active && previous" class="actions">
-            <button :disabled="busy" @click="send('保持筛选条件，按天看趋势')">按天看趋势</button>
-            <button :disabled="busy" @click="send('只统计日常支出，排除额外支出')">排除额外支出</button>
+            <button :disabled="busy" @click="refine('按天看趋势', { group:'day', share:false, metric:'total', order:'desc', limit:undefined, sort:'default', compareStart:undefined, compareEnd:undefined })">按天看趋势</button>
+            <button v-if="!previous.regular && !previous.extraOnly" :disabled="busy"
+              @click="refine('排除额外支出', { regular: true })">排除额外支出</button>
+            <button v-else :disabled="busy" @click="refine('包含日常和额外支出', { regular: false, extraOnly: false })">包含全部支出类型</button>
           </div>
         </div>
         <p v-if="turn.notice" class="panel">{{ turn.notice }}</p>
@@ -97,7 +97,8 @@
 </template>
 
 <script setup lang="ts">
-import { summarize, type Query } from '@/api/insights'
+import LedgerRows from './LedgerRows.vue'
+import { queryFields, summarize, type Query } from '@/api/insights'
 import { formatNumberWithSeparator } from '@/utils/format'
 import axios from '@/utils/axios'
 import { expenseApi, type ExpenseData } from '@/api/expense'
@@ -120,7 +121,7 @@ const session = useAssistantSession()
 const mic = useVoiceRecorder()
 const busy = ref(false)
 const input = ref('')
-type Turn = { id: number; text: string; notice?: string; report?: Awaited<ReturnType<typeof summarize>>; expanded?: boolean }
+type Turn = { id: number; text: string; notice?: string; report?: Awaited<ReturnType<typeof summarize>> }
 const tools = ref(false)
 const mounted = ref(false)
 onMounted(() => { mounted.value = true })
@@ -194,9 +195,17 @@ const weekly = computed(() => {
 async function query(q: Query) {
   const result = await summarize(q, session())
   session()
-  previous.value = { start: q.start, end: q.end, category: q.category, group: q.group,
-    keyword: q.keyword, regular: q.regular }
+  previous.value = queryFields(q)
   return result
+}
+function refine(text: string, changes: Partial<Query>) {
+  const current = previous.value
+  if (!current) return
+  return run(async () => {
+    const report = await query({ ...current, ...changes })
+    turns.value.push({ id: ++active.value, text, report })
+    reveal()
+  })
 }
 async function run(fn: () => Promise<void>) {
   if (busy.value) return
@@ -317,7 +326,7 @@ function send(text = input.value.trim(), audio?: Blob) {
     })
     session()
     const followUp = Boolean(previous.value)
-    previous.value = undefined
+    if (data.action === 'add' || data.action === 'correct') previous.value = undefined
     tools.value = false
     turns.value.push({ id: ++active.value, text: data.text })
     const turn = turns.value[turns.value.length - 1]
@@ -370,19 +379,13 @@ small {font-size:12px;color:var(--muted)}
 .actions {gap:7px;flex-wrap:wrap}
 .actions button,.tools :deep(button) {border-radius:20px;background:var(--mint);color:var(--forest);border:0;padding:7px 13px;margin:0}
 .panel .actions {margin-top:12px}
-.bar {color:inherit;display:grid;grid-template-columns:5.2rem 1fr auto;gap:8px;align-items:center;font-size:13px;min-height:30px}
-.bar>div {background:#eef2ee;border-radius:10px}
-.bar i {display:block;background:#5f9986;height:8px;border-radius:10px}
-.bar:first-child i {background:var(--forest)}
-.bars {margin-top:8px}
-.bars:not(.expanded) .bar:nth-child(n+6) {display:none}
+.amount-detail {display:inline-block;padding:8px 0;color:var(--forest);font-weight:600}
 .dock {max-width:720px;margin:auto;padding:10px 18px 8px}
 .prompts {margin-top:13px;gap:8px}
 .receipt-actions {justify-content:flex-end}
 .receipt-actions .confirm {background:var(--forest);color:#fff;margin-right:auto}
 .receipt {border-radius:18px;padding:14px 16px}
 .receipt+.receipt {margin-top:-5px}
-.result .bar {min-height:35px}
 .preferences {border-radius:18px}
 .preferences input {display:block;background:var(--canvas);border-radius:11px;padding:10px;margin:10px 0}
 .preferences button {min-height:38px}
@@ -403,6 +406,5 @@ input {width:100%;min-width:0;font-size:16px;padding:6px 0;background:transparen
   .dock form {gap:2px;padding:6px}
   .dock .primary {padding:10px 11px}
   .dock input {font-size:16px}
-  .bar {grid-template-columns:4.6rem 1fr auto}
 }
 </style>

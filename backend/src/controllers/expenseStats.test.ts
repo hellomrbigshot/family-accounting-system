@@ -7,7 +7,7 @@ jest.mock('../models/expense', () => ({ Expense: { aggregate: jest.fn() } }))
 const aggregate = Expense.aggregate as jest.Mock
 const user = { _id: new Types.ObjectId().toString(), roomNumber: '1001' }
 const category = new Types.ObjectId()
-async function run(query: Record<string,string | string[]>) {
+async function run(query: Record<string,string | string[] | undefined>) {
   const res = { status: jest.fn().mockReturnThis(), json: jest.fn() }
   await getExpenseStats({ user, query } as unknown as Request, res as unknown as Response)
   return res
@@ -43,5 +43,45 @@ test('多分类聚合和列表共用 ObjectId 条件', async () => {
 test('拒绝混入无效分类的数组', async () => {
   const res = await run({ categories: [String(category), 'invalid'] })
   expect(res.status).toHaveBeenCalledWith(400)
+  expect(aggregate).not.toHaveBeenCalled()
+})
+
+test.each(['gt','gte','lt','lte','eq'])('先按单笔金额 %s 过滤，再分组', async amountOperator => {
+  await run({ group: 'category', amountOperator, amountValue: '5000', isExtra: 'false' })
+  const [match, collect] = aggregate.mock.calls[0][0]
+  expect(match.$match).toMatchObject({ amount: { ['$' + amountOperator]: 5000 }, isExtra: false })
+  expect(collect.$group._id).toBe('$category')
+})
+test.each([
+  { amountOperator: 'gt' }, { amountValue: '5' }, { amountOperator: 'gt', amountValue: '5abc' },
+  { amountOperator: 'gt', amountValue: ['3','5'] }, { amountOperator: 'bad', amountValue: '5000' }
+])('不接受无效金额条件 %p', async params => {
+  expect((await run(params)).status).toHaveBeenCalledWith(400)
+  expect(aggregate).not.toHaveBeenCalled()
+})
+
+test('仅额外支出与标签、金额、备注同时生效', async () => {
+  const tag = new Types.ObjectId()
+  await run({ group:'day', category:String(category), tags:String(tag), isExtra:'true',
+    amountOperator:'gt', amountValue:'5000', keyword:'机票' })
+  expect(aggregate.mock.calls[0][0][0].$match).toMatchObject({
+    category, tags:{ $in:[tag] }, isExtra:true, amount:{ $gt:5000 }, description:{ $regex:'机票' }
+  })
+})
+
+test('单笔排名在家庭、复合条件及金额区间内排序后截取', async () => {
+  const other = new Types.ObjectId()
+  await run({group:'entry', categories:[String(category)], excludeCategories:String(other),
+    tags:[String(category),String(other)],tagMatch:'all',ranges:['(100,200]','[500,800]'],order:'asc',limit:'3'})
+  const [match,sort,limit] = aggregate.mock.calls[0][0]
+  expect(match.$match).toMatchObject({
+    userId:new Types.ObjectId(user._id), category:{$in:[category],$nin:[other]},tags:{$all:[category,other]},
+    $and:[{$or:[{amount:{$gt:100,$lte:200}},{amount:{$gte:500,$lte:800}}]}]
+  })
+  expect(sort).toEqual({$sort:{amount:1,date:-1,_id:-1}})
+  expect(limit).toEqual({$limit:3})
+})
+test.each([{limit:'101'},{order:'bad'},{ranges:'[300,5]'},{ranges:'[0,2]',minAmount:'2'}])('拒绝无效排行或区间 %j', async params => {
+  expect((await run({group:'entry',...params})).status).toHaveBeenCalledWith(400)
   expect(aggregate).not.toHaveBeenCalled()
 })

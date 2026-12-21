@@ -8,10 +8,10 @@
 
       <LedgerQuestion :previous="selection" placeholder="查账，例如上月的餐饮" @query="applyQuery" />
       <div v-if="selection" class="selection">
-        <span>{{ selection.start }}{{ selection.start === selection.end ? '' : ' 至 ' + selection.end }} · {{ selection.category || '全部分类' }}
-          {{ tagName ? ' · ' + tagName : '' }} {{ selection.keyword }} {{ selection.regular ? '仅日常' : '' }}</span>
+        <span>{{ selection.start }} 至 {{ selection.end }} · {{ filterLabel(selection) }}</span>
         <button @click="resetQuery">清除</button>
       </div>
+      <ExpenseAnswer v-if="selection && (selection.share || selection.compareStart || selection.limit || selection.metric && selection.metric !== 'total' || selection.group !== 'category' || selection.sort === 'value')" :query="selection" @query="applyQuery"/>
       <details ref="filters" class="filters">
         <summary>
           <span><van-icon name="filter-o"/> {{ currentFilter?.name || '筛选' }}</span>
@@ -40,7 +40,7 @@
       <div class="bg-white rounded-2xl shadow-warm p-4 history-list">
         <div class="flex justify-between items-center mb-4">
           <div class="flex items-center flex-wrap gap-2">
-            <h2 class="text-xl font-display font-bold text-gray-900">明细</h2>
+            <h2 class="text-xl font-display font-bold text-gray-900">{{ selection?.metric === 'entries' ? '全部匹配明细' : '明细' }}</h2>
             <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold ledger-total text-white">
               总计: {{ formatAmount(totalAmount) }} · {{ expenseCount }} 笔
             </span>
@@ -125,7 +125,8 @@ import ExpenseForm from '@/components/ExpenseForm.vue';
 import FilterManager from '@/components/FilterManager.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import LedgerQuestion from '@/components/LedgerQuestion.vue'
-import { categoryId, type Query } from '@/api/insights'
+import ExpenseAnswer from '@/components/ExpenseAnswer.vue'
+import { filterLabel, routeFilters, queryFilters, type Query } from '@/api/queryFilters'
 import type { ExpenseQuery } from '@/api/expense';
 
 import dayjs from '@/utils/dayjs';
@@ -181,12 +182,12 @@ const dailyInsight = computed(() => {
   return average + ' · 最大一笔 ' + (name || '') + ' ' + formatAmount(peak.amount)
 })
 function applyQuery(q: Query) {
-  const id = categoryId(q)
+  const id = queryFilters(q).category
   if (filters.value) filters.value.open = false
   filterStore.clearCurrentFilter()
   searchQuery.value = ''
   selection.value = q
-  selectedTag.value = undefined
+  selectedTag.value = q.tagId
   selectedCategory.value = id
   query.startDate = q.start
   query.endDate = q.end
@@ -271,10 +272,7 @@ const buildExpenseQuery = (): ExpenseQuery => {
   let expenseQuery: ExpenseQuery = {
     startDate: query.startDate,
     endDate: query.endDate ? query.endDate + 'T23:59:59.999Z' : undefined,
-    category: selectedCategory.value,
-    tags: selectedTag.value ? [selectedTag.value] : undefined,
-    keyword: selection.value?.keyword || undefined,
-    isExtra: selection.value?.regular ? false : undefined
+    ...(selection.value && queryFilters(selection.value,selectedCategory.value))
   };
 
   if (!currentFilter.value) {
@@ -414,7 +412,9 @@ onMounted(async () => {
     selection.value = {
       start:query.startDate!, end:query.endDate!, group:'category',
       category:bucket ? categoryStore.allCategoriesForMapping.find(c => c.id === bucket)?.name || '未分类' : '',
+      ...routeFilters(route.query),
       keyword:typeof route.query.keyword === 'string' ? route.query.keyword : '',
+      tagId: selectedTag.value, extraOnly: route.query.extraOnly === '1',
       regular:route.query.regular === '1'
     }
   }
@@ -452,6 +452,7 @@ onMounted(async () => {
     tagStore.fetchTags(),
     categoryStore.fetchCategories()
   ]);
+  if (selection.value && tagName.value) selection.value.tag = tagName.value
 
 });
 

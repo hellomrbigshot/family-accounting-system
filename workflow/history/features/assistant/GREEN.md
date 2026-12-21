@@ -40,3 +40,15 @@ G1、G2 使用 agent-browser 复核 390×844 各页及 1280×800 首页。模拟
 ## AI 记账复审修复 · 2026-12-21
 AC-6 至 AC-8 通过 assistant.sh 验证数量误识别、请求重试编号、离页取消和跨标签登录变化。assistantAmount.test.mjs 还覆盖日期、裸数字与多笔金额顺序。expenseCreate.test.ts 和 expenseStats.test.ts 覆盖 AC-7、AC-9。临时 MongoDB 中并发 20 次只新增一笔，跨家庭、手动创建、分页与分组金额核对通过。
 AC-10 按[探索步骤](../../../../e2e/scenarios/assistant.md)检查 Actions。无本地配置的源码副本复用本机依赖，锁文件检查、后端 36 项、前端 3 项、临时版本更新和生产构建通过。两轮 pnpm test:e2e 五组均通过。未实际发布。离页取消不能回滚服务器已提交的请求。
+
+## 助手单笔金额筛选
+AC-11、AC-12 通过 assistant.test.ts、expenseStats.test.ts、assistant.sh 和 ledger.sh。临时 MongoDB 中 4999.99、5000、5000.01 三笔按超过、至少、不超过、小于、等于 5000 分别命中 1、2、2、1、1 笔，明细与统计一致。手机视口检查全部匹配明细与清除筛选，步骤见[助手场景](../../../../e2e/scenarios/assistant.md)。前后端构建、64 项单测、pnpm test:e2e 五组通过。模型输出使用固定数据，未连接生产账本。
+
+## 查账条件与分析范围复核
+AC-13 至 AC-15 由 queryPlan.test.ts、expenseStats.test.ts、assistant.sh、ledger.sh 覆盖。手机视口验证额外支出、金额与标签共同筛选，检查统计与明细请求、快捷追问和清除。临时 MongoDB 中加入不同家庭、年份、金额、标签、分类、支出类型及备注的干扰数据，按分类和按天均匹配 2 笔，改为日常后 1 笔，合计均与分页相符。步骤见[助手场景](../../../../e2e/scenarios/assistant.md)。前后端构建、105 项单测与五组 E2E 通过。模型采用固定输出，未调用生产服务。
+
+## 可组合的家庭账本分析
+AC-16 至 AC-20 已映射到 queryPlan.test.ts、expenseStats.test.ts、ledgerMath.test.mjs、assistant.sh、ledger.sh。覆盖过滤及排行、口径、两期下钻、追问和澄清。前后端构建通过，后端 133 项、前端 9 项测试通过。pnpm test:e2e 五组通过，补充支出页占比后再次运行 ledger 通过。手机视口和临时 MongoDB 验证见[助手场景](../../../../e2e/scenarios/assistant.md)。模型响应采用固定数据，未访问生产账本或发布。
+
+## 查账提交前复审
+AC-21 已归档。后端 141 项、前端 9 项及构建通过。暂存代码副本复用本机依赖后再次通过，未使用本地私有配置。临时 MongoDB 验证 8 组筛选及 2 组排行，另经 Axios、Express 控制器验证离散金额、严格比较、追问排除和千分位区间。五组 E2E 与历史流程复核见 [VERIFY-LOG](../../VERIFY-LOG.md)。未调用在线模型。

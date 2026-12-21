@@ -74,14 +74,14 @@ ab_assert_text "本月总览"
 pass "home AC-1 本月总览"
 ab_assert_text "最近支出"
 pass "home AC-3 最近支出"
-ab_click_btn "分类管理"
-ab wait 1200
-if ab get url | grep -q '/categories'; then pass "home AC-4 快捷入口"; else fail "home AC-4 快捷入口"; fi
-if ab eval "document.querySelector('.text-red-600') ? 'over' : 'normal'" 2>/dev/null | grep -q over; then
+if ab eval "document.querySelector('.overview .ring')?.innerText.includes('已超预算') ? 'over' : 'normal'" 2>/dev/null | grep -q over; then
   pass "home AC-2 超预算展示"
 else
   cond "home AC-2 超预算展示（当月未超预算，条件未满足）"
 fi
+ab_click_btn "分类管理"
+ab wait 1200
+if ab get url | grep -q '/categories'; then pass "home AC-4 快捷入口"; else fail "home AC-4 快捷入口"; fi
 
 # --- budget AC-2 ---
 echo ""
@@ -272,15 +272,31 @@ fi
 echo ""
 echo "▶ reports"
 ab open "$E2E_BASE_URL/reports"
-ab wait 1200
-ab_click_btn "查询"
-ab wait 500
-if ab eval "document.querySelector('[aria-busy=true]') ? 'loading' : 'done'" 2>/dev/null | grep -q loading; then
+ab wait '.ledger-tabs'
+ab_click_btn "自定义"
+ab wait '.date-range .submit'
+# 在点击前监听，避免快速请求已结束时漏掉骨架屏。
+if ab eval 'new Promise(resolve => {
+  const page = document.querySelector(".ledger-page")
+  const observer = new MutationObserver(() => {
+    if (page.querySelector(".van-skeleton")) finish("loading")
+  })
+  const timer = setTimeout(() => finish("timeout"), 3000)
+  function finish(value) {
+    clearTimeout(timer)
+    observer.disconnect()
+    resolve(value)
+  }
+  observer.observe(page, {childList:true, subtree:true})
+  page.querySelector(".date-range .submit").click()
+})' | grep -q loading; then
   pass "reports AC-3 加载态"
 else
   cond "reports AC-3 加载态（加载过快，未捕获骨架屏）"
 fi
-ab wait 2500
+ab wait '.classic'
+ab_click_btn "同期全部支出"
+ab wait --text "时间段总支出"
 if ab eval "document.body.innerText.includes('时间段总支出') ? 'ok' : (()=>{throw 1})()" >/dev/null 2>&1; then
   pass "reports AC-2 图表/统计区域"
 else
@@ -296,15 +312,17 @@ ab_e2e_invoke pwa.showInstall
 ab wait 500
 if ab eval "document.body.innerText.includes('安装家庭账本') ? 'ok' : (()=>{throw 1})()" >/dev/null 2>&1; then
   pass "pwa AC-1 安装提示"
-  ab_click_testid pwa-install-dismiss
+  ab eval 'document.querySelector("[data-testid=pwa-install-dismiss]").click()'
+  ab wait --fn '!document.body.innerText.includes("安装家庭账本")'
 else
   fail "pwa AC-1 安装提示"
 fi
 ab_e2e_invoke pwa.showUpdate
-ab wait 500
-if ab eval "document.body.innerText.includes('发现新版本') ? 'ok' : (()=>{throw 1})()" >/dev/null 2>&1; then
+# 安装弹窗退出动画期间，更新提示会延后重试。
+if ab wait --text "发现新版本"; then
   pass "pwa AC-2 更新提示"
-  ab_click_testid pwa-update-dismiss
+  ab eval 'document.querySelector("[data-testid=pwa-update-dismiss]").click()'
+  ab wait --fn '!document.body.innerText.includes("发现新版本")'
 else
   fail "pwa AC-2 更新提示"
 fi

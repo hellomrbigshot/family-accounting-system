@@ -74,3 +74,40 @@ Home.vue 与 AccountingAssistant.vue 组合预算、摘要、对话和最近流�
 - AC-10 CI 构建部署前运行单测，E2E 留在本地。
 
 实现记录见助手会话、金额工具及组件，支出接口、控制器及模型，登录状态、路由和 Axios 拦截器，部署工作流和对应回归脚本。
+
+## 助手单笔金额筛选
+- AC-11 “今年超过5000块的支出”按单笔严格大于 5000 筛选，再分组统计。识别常用比较词，不明确的复合金额条件需澄清，避免退回全量或误记账。
+- AC-12 首页、报表、支出页展示实际金额条件。分组追问、明细下钻、分页保留条件，清除筛选可恢复。
+范围仅限自然语言查账与现有单笔金额查询，不增加多区间或按分类合计筛选。
+
+实现记录
+- backend/src/utils/queryAmount.ts、controllers/assistant.ts 按原文核对单笔金额，保护追问条件并拒绝无法表达的组合。controllers/expense.ts 让统计与列表共用金额比较和校验。
+- frontend/src/api/insights.ts、AccountingAssistant.vue、Expenses.vue、Reports.vue 传递并展示金额，支持查看全部匹配明细、分组下钻与清除。
+
+## 查账条件与分析范围复核
+- AC-13 本月、上月、今年、去年、近 N 天等常用日期和分组按提问核对。组合条件支持单分类、单标签、备注、仅额外、仅日常与单笔金额，统计与明细一致。
+- AC-14 按天、排除额外等追问保留未修改条件，清除操作明确。新问题不沿用旧条件。
+- AC-15 无法表达的组合、未落实的筛选与不明确标签给出说明。多分类、排除、排名和跨期比较的支持范围见 AC-16 至 AC-20。避免把查账误作新增，避免用首末非空日冒充完整趋势。
+范围限助手、支出与分析的查账链路。不接入生产数据，不扩大到完整的多维报表。
+
+实现记录
+- backend/src/utils/queryPlan.ts 和 queryAmount.ts 核对日期、分组、条件、支出类型和追问。assistant.ts 限定可执行的查询字段，按当前家庭可用标签解析 ID，识别不了的请求要求澄清。
+- frontend/src/api/insights.ts、AccountingAssistant.vue、InsightChart.vue、Expenses.vue 和 Reports.vue 统一传递筛选条件，显示标签、备注和支出类型。首页快捷追问直接调用统计，不重复解析。趋势只描述实际有数据的分组，不再把首末非空日差额当作趋势。
+
+## 可组合的家庭账本分析
+- AC-16 支持多分类与多标签、排除、备注、单笔金额区间或多区间组合；统计和下钻使用同一组条件。
+- AC-17 支持单笔最大最小、金额 Top N、按分类金额或笔数排行及占比，点击能核对相应账单。
+- AC-18 支持日、周、月、季、年趋势和每笔、每日、每月均值，展示口径并计入零消费周期。
+- AC-19 支持同比、环比及两个指定时段的总额、差额、变化率与分类贡献。零基期不除零，两期都能核对。
+- AC-20 首页、分析、支出查询与追问复用条件；歧义或未支持组合给出说明。只读计算、家庭隔离、金额按分、模型不接收账单。
+范围不含生产发布、收入与预算预测、自动推断真实消费原因。
+
+实现记录
+- 后端 assistant.ts、queryPlan.ts、analysisPlan.ts、queryScope.ts、queryAmount.ts 校验模型输出并核对文字条件。expenseFilters.ts 与 expense.ts 统一筛选、分页及按分聚合，单笔排名先筛选后排序。
+- 前端 queryFilters.ts、insights.ts、ledgerMath.ts 复用条件和计算。AccountingAssistant.vue、InsightChart.vue、ExpenseAnswer.vue、LedgerRows.vue、Reports.vue、Expenses.vue 共用分析结果及明细链接。
+- 日均与月均按选中日期覆盖的自然日、自然月计数。周一为周首。本月和上月默认按相同进度比较，基期为零不算变化率。指定分类占比使用其他条件不变的全部可选分类作分母。
+
+## 查账提交前复审
+- AC-21 追问排除备注、改变分类或清空条件时，正确保留或重置筛选。多个离散金额不能扩成连续范围，千分位区间不能漏项。明确的分类占比和指定月份对比不得退化为错误汇总。
+- 查账比较词也用于新增校验，模型误判时不创建支出。更新历史报表检查入口，核对自定义标签色。
+- 实现记录涉及 queryPlan、queryScope、analysisPlan、queryAmount、assistant 控制器、queryFilters 与对应测试。

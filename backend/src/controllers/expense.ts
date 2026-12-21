@@ -1,3 +1,4 @@
+import { buildExpenseListQuery, literal, InvalidFilter } from '../utils/expenseFilters'
 import { Request, Response } from 'express';
 import { Category } from '../models/category';
 import { Tag } from '../models/tag';
@@ -96,99 +97,6 @@ const formatExpense = (expense: {
   createdAt: expense.createdAt
 });
 
-const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-class InvalidFilter extends Error {}
-function filterId(value: unknown) {
-  if (typeof value !== 'string' || !/^[a-f0-9]{24}$/i.test(value)) throw new InvalidFilter()
-  return new Types.ObjectId(value)
-}
-
-const buildExpenseListQuery = (
-  userId: string,
-  queryParams: AuthenticatedRequest['query']
-) => {
-  const {
-    startDate,
-    endDate,
-    category,
-    categories,
-    isExtra,
-    tags,
-    minAmount,
-    maxAmount,
-    amountOperator,
-    amountValue,
-    description
-  } = queryParams;
-
-  const query: Record<string, unknown> = { userId: new Types.ObjectId(userId) };
-
-  if (startDate && endDate) {
-    query.date = {
-      $gte: new Date(startDate as string),
-      $lte: new Date(endDate as string)
-    };
-  }
-
-  if (category) {
-    query.category = filterId(category);
-  } else if (categories) {
-    const categoryArray = Array.isArray(categories) ? categories : [categories];
-    query.category = { $in: categoryArray.map(filterId) };
-  }
-
-  if (isExtra !== undefined) {
-    query.isExtra = isExtra === 'true';
-  }
-
-  if (tags) {
-    const tagArray = Array.isArray(tags) ? tags : [tags];
-    query.tags = { $in: tagArray.map(filterId) };
-  }
-
-  if (minAmount !== undefined || maxAmount !== undefined) {
-    const amount: Record<string, number> = {};
-    if (minAmount !== undefined) {
-      amount.$gte = parseFloat(minAmount as string);
-    }
-    if (maxAmount !== undefined) {
-      amount.$lte = parseFloat(maxAmount as string);
-    }
-    query.amount = amount;
-  }
-
-  if (amountOperator && amountValue !== undefined) {
-    const value = parseFloat(amountValue as string);
-    switch (amountOperator) {
-      case 'gt':
-        query.amount = { $gt: value };
-        break;
-      case 'lt':
-        query.amount = { $lt: value };
-        break;
-      case 'eq':
-        query.amount = value;
-        break;
-      case 'gte':
-        query.amount = { $gte: value };
-        break;
-      case 'lte':
-        query.amount = { $lte: value };
-        break;
-    }
-  }
-
-  if (description) {
-    query.description = { $regex: description as string, $options: 'i' };
-  }
-
-  if (typeof queryParams.keyword === 'string' && queryParams.keyword) {
-    query.description = { $regex: literal(queryParams.keyword), $options: 'i' };
-  }
-  return query;
-};
-
 export const getExpenses = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { page: pageRaw, pageSize: pageSizeRaw } = req.query;
@@ -201,7 +109,7 @@ export const getExpenses = async (req: AuthenticatedRequest, res: Response) => {
     const search = typeof req.query.search === 'string' ? req.query.search.trim() : ''
     if (search) {
       if (/额外|extra/i.test(search)) {
-        query.$and = [{ isExtra: true }]
+        query.$and = [...(query.$and as object[] || []), { isExtra: true }]
       } else {
         const name = { $regex: literal(search), $options: 'i' }
         const roomNumber = req.user.roomNumber
@@ -238,7 +146,7 @@ export const getExpenses = async (req: AuthenticatedRequest, res: Response) => {
       Expense.countDocuments(query),
       Expense.aggregate([
         { $match: query },
-        { $group: { _id: null, totalAmount: { $sum: '$amount' } } }
+        { $group: { _id: null, cents: { $sum: { $round: [{ $multiply: ['$amount', 100] }, 0] } } } }
       ]),
       Expense.find(query)
         .sort({ date: -1, updatedAt: -1, _id: -1 })
@@ -247,7 +155,7 @@ export const getExpenses = async (req: AuthenticatedRequest, res: Response) => {
         .exec()
     ]);
 
-    const totalAmount = aggregateResult[0]?.totalAmount ?? 0;
+    const totalAmount = (aggregateResult[0]?.cents ?? 0) / 100;
 
     res.json({
       list: expenses.map(formatExpense),
@@ -263,7 +171,7 @@ export const getExpenses = async (req: AuthenticatedRequest, res: Response) => {
       }
     });
   } catch (error) {
-    if (error instanceof InvalidFilter) return res.status(400).json({ message: '分类或标签无效' })
+    if (error instanceof InvalidFilter) return res.status(400).json({ message: error.message })
     console.error('获取支出记录失败:', error);
     if (error instanceof Error) {
       res.status(500).json({
@@ -278,23 +186,33 @@ export const getExpenses = async (req: AuthenticatedRequest, res: Response) => {
 
 export const getExpenseStats = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { startDate, endDate } = req.query;
+
 
     if (!req.user?._id) {
       return res.status(401).json({ message: '未授权访问' });
     }
 
     const group = req.query.group
-    if (group !== undefined && group !== 'category' && group !== 'day' && group !== 'month') {
+    if (group !== undefined && (typeof group !== 'string' || !['category','day','month','year','entry'].includes(group))) {
       return res.status(400).json({ message: '分组方式无效' })
     }
-    const query = buildExpenseListQuery(req.user._id, {
-      startDate, endDate, category: req.query.category, categories: req.query.categories, tags: req.query.tags,
-      keyword: req.query.keyword, isExtra: req.query.isExtra
-    })
+    const query = buildExpenseListQuery(req.user._id, { ...req.query, description: undefined })
+    if (group === 'entry') {
+      const limit = Number(req.query.limit ?? 10)
+      if (!Number.isInteger(limit) || limit < 1 || limit > 100 ||
+          !['asc','desc'].includes(String(req.query.order ?? 'desc'))) throw new InvalidFilter('排名参数无效')
+      const rows = await Expense.aggregate([
+        { $match: query },
+        { $sort: { amount: req.query.order === 'asc' ? 1 : -1, date: -1, _id: -1 } },
+        { $limit: limit },
+        { $project: { category: 1, date: 1, description: 1, count: { $literal: 1 },
+          cents: { $round: [{ $multiply: ['$amount', 100] }, 0] } } }
+      ])
+      return res.json({ rows })
+    }
     if (group) {
       const key = group === 'category' ? '$category' : {
-        $dateToString: { format: group === 'month' ? '%Y-%m' : '%Y-%m-%d', date: '$date' }
+        $dateToString: { format: group === 'year' ? '%Y' : group === 'month' ? '%Y-%m' : '%Y-%m-%d', date: '$date' }
       }
       const rows = await Expense.aggregate([
         { $match: query },
@@ -340,7 +258,7 @@ export const getExpenseStats = async (req: AuthenticatedRequest, res: Response) 
       dateStats
     });
   } catch (error) {
-    if (error instanceof InvalidFilter) return res.status(400).json({ message: '分类或标签无效' })
+    if (error instanceof InvalidFilter) return res.status(400).json({ message: error.message })
     console.error('获取统计数据失败:', error);
     if (error instanceof Error) {
       res.status(500).json({
