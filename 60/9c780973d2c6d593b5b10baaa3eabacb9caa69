@@ -1,0 +1,27 @@
+.github/workflows/build-and-deploy.yml
+  s_1875294b0b11de::t_60f16315da2601 45-46,49-55
+frontend/VERSION_MANAGEMENT.md
+  s_1875294b0b11de::t_845b1da0e9e14c 39,41
+frontend/package.json
+  s_1875294b0b11de::t_dddb154385b77b 4
+frontend/public/sw.js
+  s_1875294b0b11de::t_173e32d4cacc6b 1
+frontend/src/version.json
+  s_1875294b0b11de::t_a1e94499edf91b 2-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "609c780973d2c6d593b5b10baaa3eabacb9caa69",
+  "prompts": {},
+  "sessions": {
+    "s_1875294b0b11de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2980a-ba7f-7932-8f54-05da4758afed",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "cye2 <cye2@leqee.com>"
+    }
+  }
+}
