@@ -117,24 +117,21 @@ let categoryChart: ECharts | null = null;
 let tagChart: ECharts | null = null;
 let extraCategoryChart: ECharts | null = null;
 
-// 预定义的颜色数组 - 重新设计确保对比度
+// 主色与趋势图一致，穿插蓝灰、沙金和藕紫，便于辨认相邻扇区。
 const colors = [
-  '#EF4444', // 红色 - 高对比度
-  '#10B981', // 绿色 - 与红色形成强对比
-  '#3B82F6', // 蓝色 - 与红绿形成三原色对比
-  '#F59E0B', // 橙色 - 与蓝色形成互补
-  '#8B5CF6', // 紫色 - 与橙色形成对比
-  '#06B6D4', // 青色 - 与紫色形成对比
-  '#F97316', // 深橙色 - 与青色形成对比
-  '#84CC16', // 浅绿色 - 与深橙色形成对比
-  '#EC4899', // 粉色 - 与浅绿色形成对比
-  '#059669', // 深绿色 - 与粉色形成对比
-  '#D97706', // 棕色 - 与深绿色形成对比
-  '#6366F1', // 靛蓝色 - 与棕色形成对比
-  '#F43F5E', // 玫红色 - 与靛蓝色形成对比
-  '#14B8A6', // 青绿色 - 与玫红色形成对比
-  '#A855F7'  // 紫罗兰 - 与青绿色形成对比
+  '#164E43', '#7094AD', '#C7A367', '#69A991', '#927F9F',
+  '#407C87', '#C48D82', '#829563', '#536B92', '#92C6B8',
+  '#9D7758', '#617B70', '#BD9AB0', '#8CAAB0', '#B3B879'
 ];
+
+// 两张分类图可能返回不同顺序，按同一份分类 ID 映射取色。
+const categoryColors = computed(() => {
+  const { byCategory, byExtraCategory } = props.data.expenses;
+  // 总分类已包含额外支出，额外分类仅补齐缺失的 ID。
+  const totals = Object.entries({ ...byExtraCategory, ...byCategory }).filter(([, value]) => value > 0);
+  return new Map(totals.sort((a, b) => b[1] - a[1])
+    .map(([id], index) => [id, colors[index % colors.length]]));
+});
 
 // 转换分类数据格式，将分类 ID 映射为分类名称和图标
 const transformCategoryData = (data: Record<string, number> | undefined) => {
@@ -144,7 +141,7 @@ const transformCategoryData = (data: Record<string, number> | undefined) => {
     return result;
   }
 
-  Object.entries(data).forEach(([categoryId, amount], index) => {
+  Object.entries(data).forEach(([categoryId, amount]) => {
     if (typeof amount !== 'number' || amount <= 0) {
       return;
     }
@@ -154,7 +151,7 @@ const transformCategoryData = (data: Record<string, number> | undefined) => {
       result.push({
         name: category.name,
         value: amount,
-        color: colors[index % colors.length],
+        color: categoryColors.value.get(categoryId) || colors[0],
         icon: category.icon || '📦'
       });
     }
@@ -237,7 +234,7 @@ const initChart = (chartRef: HTMLElement, data: Array<{ name: string; value: num
           itemStyle: {
             shadowBlur: 10,
             shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
+            shadowColor: 'rgba(22, 78, 67, 0.18)'
           }
         },
         label: {

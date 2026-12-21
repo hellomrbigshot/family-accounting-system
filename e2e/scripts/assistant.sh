@@ -38,10 +38,35 @@ ab eval 'if(document.querySelector(".prompts")) throw Error("redundant prompts")
 assistant_click 按天看趋势
 ab wait 500
 ab eval 'if (document.querySelectorAll(".thread article").length !== 2) throw Error("missing follow-up")'
+ab eval '(() => {
+  const urls = performance.getEntriesByType("resource").map(e => new URL(e.name))
+  if (urls.filter(u=>u.pathname.endsWith("/voice/assistant")).length !== 1) throw Error("follow-up called model")
+  const q = urls.filter(u=>u.pathname.endsWith("/expenses/stats")).pop().searchParams
+  if (q.get("group") !== "day" || q.get("startDate") !== "2026-05-01") throw Error("lost date or group")
+})()'
+assistant_click 排除额外支出
+ab wait --text '不含额外支出'
+ab eval '(() => {
+  const q = performance.getEntriesByType("resource").map(e=>new URL(e.name)).filter(u=>u.pathname.endsWith("/expenses/stats")).pop().searchParams
+  if (q.get("group") !== "day" || q.get("isExtra") !== "false") throw Error("lost daily grouping")
+})()'
 assistant_click 记账偏好
 ab wait --text '保存偏好'
 ab eval '(() => {const el=document.querySelector("[data-testid=assistant]"); if(el.scrollWidth>el.clientWidth+1 || el.innerText.includes("保存偏好") && [...el.querySelectorAll("button")].some(b=>b.innerText==="保存偏好" && b.disabled))throw Error("layout or identity");return "PASS:mobile"})()'
 ab errors
+assistant_click 结束
+ab network unroute '**/api/voice/assistant'
+ab network unroute '**/api/expenses/stats?**'
+ab network route '**/api/expenses/stats?**' --body '{"rows":[{"_id":"a","count":1,"cents":500001}]}'
+ab network route '**/api/voice/assistant' --body '{"action":"query","text":"帮我看看今年超过5000块的支出。","start":"2026-01-01","end":"2026-12-21","group":"category","amountOperator":"gt","amountValue":5000}'
+ab fill '[aria-label="向家庭助手提问"]' '帮我看看今年超过5000块的支出。'
+assistant_click 发送
+ab wait --text '1 笔 · ¥5,000.01'
+ab_assert_text '单笔 > ¥5,000.00'
+ab eval '(() => {
+  const url = new URL(document.querySelector(".amount-detail").href)
+  if (url.searchParams.get("amountOperator") !== "gt" || url.searchParams.get("amountValue") !== "5000" || url.searchParams.has("bucket")) throw Error("missing full detail filter")
+})()'
 assistant_click 结束
 ab network unroute '**/api/voice/assistant'
 ab network route '**/api/voice/assistant' --body '{"text":"午饭28，晚饭120","action":"add","items":[{"date":"2026-05-02","category":"餐饮","amount":28,"description":"午饭","tags":[],"isExtra":false},{"date":"2026-05-02","category":"餐饮","amount":120,"description":"晚饭","tags":[],"isExtra":false}]}'

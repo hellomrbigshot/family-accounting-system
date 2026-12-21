@@ -96,6 +96,13 @@ const maxAmount = computed(() => {
   return Math.max(...currentTrendData.value.map((item: TrendItem) => item.amount));
 });
 
+// Canvas 需要实际色值，初始化与切换周期共用同一主题。
+const theme = getComputedStyle(document.documentElement);
+const peakColor = theme.getPropertyValue('--forest').trim();
+const barColor = theme.getPropertyValue('--color-warm-400').trim();
+const trendColor = ({ value }: { value: unknown }) => value === maxAmount.value ? peakColor : barColor;
+
+
 const formatDate = (date: string) => {
   const d = dayjs(date);
   switch (currentTrend.value) {
@@ -156,19 +163,14 @@ const initChart = (chartRef: HTMLElement) => {
         type: 'bar',
         data: currentTrendData.value.map(item => item.amount),
         itemStyle: {
-          color: function(params: any) {
-            const value = params.value;
-            const max = maxAmount.value;
-            // 最高值使用深色，其他使用浅色
-            return value === max ? '#EF4444' : '#F87171';
-          },
+          color: trendColor,
           borderRadius: [4, 4, 0, 0]
         },
         emphasis: {
           itemStyle: {
             shadowBlur: 10,
             shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
+            shadowColor: 'rgba(22, 78, 67, 0.18)'
           }
         }
       }
@@ -229,18 +231,14 @@ const updateChart = () => {
         type: 'bar',
         data: currentTrendData.value.map(item => item.amount),
         itemStyle: {
-          color: function(params: any) {
-            const value = params.value;
-            const max = maxAmount.value;
-            return value === max ? '#EF4444' : '#F87171';
-          },
+          color: trendColor,
           borderRadius: [4, 4, 0, 0]
         },
         emphasis: {
           itemStyle: {
             shadowBlur: 10,
             shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
+            shadowColor: 'rgba(22, 78, 67, 0.18)'
           }
         }
       }

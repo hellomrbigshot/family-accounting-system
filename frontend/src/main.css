@@ -20,6 +20,7 @@
     --color-warm-800: theme('colors.primary.800');
     --color-warm-900: theme('colors.primary.900');
     --canvas: var(--color-warm-50);
+    background-color: var(--canvas);
     --mint: var(--color-warm-100);
     --forest: var(--color-warm-600);
     --ink: var(--color-warm-900);

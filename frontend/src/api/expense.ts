@@ -20,6 +20,12 @@ export interface ExpenseQuery {
   endDate?: string
   category?: string
   categories?: string[]
+  excludeCategories?: string[]
+  excludeTags?: string[]
+  tagMatch?: 'all' | 'any'
+  excludeKeywords?: string[]
+  entryIds?: string[]
+  ranges?: string[]
   tags?: string[]
   isExtra?: boolean
   minAmount?: number
