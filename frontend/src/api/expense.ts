@@ -1,5 +1,7 @@
 import axios from '@/utils/axios'
 
+export type AssistantSession = { sessionToken: string, signal: AbortSignal }
+
 export interface ExpenseData {
   id: string
   date: string
@@ -12,6 +14,8 @@ export interface ExpenseData {
 }
 
 export interface ExpenseQuery {
+  keyword?: string
+  search?: string
   startDate?: string
   endDate?: string
   category?: string
@@ -47,13 +51,6 @@ export interface ExpensePaginatedResponse {
 
 export type ExpenseListResponse = ExpenseData[] | ExpensePaginatedResponse
 
-export interface ExpenseStats {
-  total: number
-  byCategory: Record<string, number>
-  byDate: Record<string, number>
-  byTag: Record<string, number>
-}
-
 export type ExpenseCategoryStatRow = {
   _id: string
   total: number
@@ -78,18 +75,18 @@ export const isExpensePaginatedResponse = (
 class ExpenseApi {
   private baseUrl = '/expenses'
 
-  async getList(query?: ExpenseQuery): Promise<ExpenseListResponse> {
-    const response = await axios.get(this.baseUrl, { params: query })
+  async getList(query?: ExpenseQuery, session?: AssistantSession): Promise<ExpenseListResponse> {
+    const response = await axios.get(this.baseUrl, { params: query, ...session })
     return response.data
   }
 
-  async create(expense: Omit<ExpenseData, 'id' | 'createdAt'>) {
-    const response = await axios.post(this.baseUrl, expense)
+  async create(expense: Omit<ExpenseData, 'id' | 'createdAt'> & { clientRequestId?: string }, session?: AssistantSession) {
+    const response = await axios.post(this.baseUrl, expense, session)
     return response.data
   }
 
-  async update(id: string, expense: Omit<ExpenseData, 'id' | 'createdAt'>) {
-    const response = await axios.put(`${this.baseUrl}/${id}`, expense)
+  async update(id: string, expense: Omit<ExpenseData, 'id' | 'createdAt'>, session?: AssistantSession) {
+    const response = await axios.put(`${this.baseUrl}/${id}`, expense, session)
     return response.data
   }
 
@@ -98,8 +95,8 @@ class ExpenseApi {
     return response.data as ExpenseStatsResponse
   }
 
-  async delete(id: string): Promise<void> {
-    await axios.delete(`${this.baseUrl}/${id}`)
+  async delete(id: string, session?: AssistantSession): Promise<void> {
+    await axios.delete(`${this.baseUrl}/${id}`, session)
   }
 }
 

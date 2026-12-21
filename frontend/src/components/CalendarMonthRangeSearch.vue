@@ -1,34 +1,16 @@
 <template>
-  <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-warm p-4 pt-2 mb-6">
-    <div class="grid grid-cols-2 gap-4">
-      <van-field
-        :model-value="formattedStartMonth"
-        readonly
-        is-link
-        placeholder="开始月份"
-        class="[&_.van-field]:bg-[color:var(--color-warm-50)] [&_.van-field]:rounded-xl [&_.van-field]:border [&_.van-field]:border-[color:var(--color-warm-200)] [&_.van-field:focus-within]:bg-white [&_.van-field:focus-within]:border-[color:var(--color-warm-400)] [&_.van-field:focus-within]:shadow-[0_0_0_3px_rgba(249,115,22,0.1)] [&_.van-field\_\_control]:text-sm [&_.van-field\_\_control]:text-slate-900 [&_.van-field\_\_control]:font-[family-name:var(--font-body)] [&_.van-field\_\_placeholder]:text-slate-400"
-        @click="openStartPicker"
-      />
-      <van-field
-        :model-value="formattedEndMonth"
-        readonly
-        is-link
-        placeholder="结束月份"
-        class="[&_.van-field]:bg-[color:var(--color-warm-50)] [&_.van-field]:rounded-xl [&_.van-field]:border [&_.van-field]:border-[color:var(--color-warm-200)] [&_.van-field:focus-within]:bg-white [&_.van-field:focus-within]:border-[color:var(--color-warm-400)] [&_.van-field:focus-within]:shadow-[0_0_0_3px_rgba(249,115,22,0.1)] [&_.van-field\_\_control]:text-sm [&_.van-field\_\_control]:text-slate-900 [&_.van-field\_\_control]:font-[family-name:var(--font-body)] [&_.van-field\_\_placeholder]:text-slate-400"
-        @click="openEndPicker"
-      />
-    </div>
-
-    <div class="mt-4">
-      <van-button size="small" type="primary" class="w-full rounded-lg" @click="emitSearch">
-        查询
-      </van-button>
+  <div class="month-tools">
+    <DateRangeBar :start="formattedStartMonth" :end="formattedEndMonth" unit="月份"
+      @start="openStartPicker" @end="openEndPicker" @apply="emitSearch"/>
+    <div class="steps">
+      <button :disabled="startMonth <= '2020-01'" @click="shift(-1)">‹ 前一月</button>
+      <button @click="goToday">回到本月</button>
+      <button :disabled="endMonth >= dayjs(pickerMaxDate).format('YYYY-MM')" @click="shift(1)">后一月 ›</button>
     </div>
   </div>
-
-  <van-popup v-model:show="showStartPicker" position="bottom" round>
+  <van-popup teleport="body" v-model:show="showStartPicker" position="bottom" round>
     <van-date-picker
-      v-model="selectedStartMonth"
+      :model-value="selectedStartMonth"
       type="year-month"
       title="选择开始月份"
       :min-date="pickerMinDate"
@@ -39,9 +21,9 @@
     />
   </van-popup>
 
-  <van-popup v-model:show="showEndPicker" position="bottom" round>
+  <van-popup teleport="body" v-model:show="showEndPicker" position="bottom" round>
     <van-date-picker
-      v-model="selectedEndMonth"
+      :model-value="selectedEndMonth"
       type="year-month"
       title="选择结束月份"
       :min-date="pickerMinDate"
@@ -54,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import DateRangeBar from '@/components/DateRangeBar.vue'
 import dayjs from '@/utils/dayjs'
 
 const props = defineProps<{
@@ -70,6 +53,17 @@ const showEndPicker = ref(false)
 
 const selectedStartMonth = ref<string[]>([])
 const selectedEndMonth = ref<string[]>([])
+
+function shift(step:number) {
+  const move = (month:string) => dayjs(month+'-01').add(step, 'month').format('YYYY-MM')
+  emit('search', { startMonth:move(props.startMonth), endMonth:move(props.endMonth) })
+}
+function goToday() {
+  const month = dayjs().format('YYYY-MM')
+  selectedStartMonth.value = month.split('-')
+  selectedEndMonth.value = month.split('-')
+  emit('search', { startMonth:month, endMonth:month })
+}
 
 const snapshotSelectedMonths = () => {
   return {
@@ -186,6 +180,8 @@ const emitSearch = () => {
     return
   }
 
+  selectedStartMonth.value = normalized.startMonth.split('-')
+  selectedEndMonth.value = normalized.endMonth.split('-')
   emit('search', normalized)
 }
 
@@ -193,3 +189,10 @@ onMounted(() => {
   syncFromProps()
 })
 </script>
+
+<style scoped>
+.month-tools {padding:10px 10px 0;border-radius:18px;background:white;margin-bottom:18px}
+.steps {display:flex;justify-content:space-between;gap:4px}
+.steps button {color:#326655;font-size:13px;min-height:42px;padding:0 8px}
+.steps button:disabled {opacity:.4}
+</style>

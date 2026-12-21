@@ -1,5 +1,6 @@
 <template>
   <van-popup
+    class="manager-editor"
     :show="show"
     @update:show="handleShowUpdate"
     position="bottom"
@@ -8,13 +9,13 @@
     teleport="body"
   >
     <div class="flex flex-col h-full">
-      <div class="flex items-center justify-between p-6 border-b border-warm-200 bg-gradient-warm-subtle">
+      <div class="flex items-center justify-between px-5 py-4">
         <span class="text-xl font-display font-bold text-gray-900">{{ props.category ? '编辑分类' : '新建分类' }}</span>
-        <van-icon name="cross" size="22" class="text-gray-600 hover:text-warm-600 cursor-pointer transition-colors" @click="handleCancel" />
+        <button type="button" aria-label="关闭编辑" class="w-10 h-10" @click="handleCancel"><van-icon name="cross" size="20" /></button>
       </div>
 
       <div class="flex-1 overflow-y-auto bg-white">
-        <van-form @submit="handleSubmit" class="flex flex-col h-full p-6">
+        <van-form @submit="handleSubmit" class="flex flex-col min-h-full p-4">
           <van-cell-group inset class="mb-4">
             <van-field
               v-model="form.name"
@@ -27,13 +28,14 @@
           </van-cell-group>
 
           <van-cell-group inset class="flex-1 flex flex-col">
-            <van-cell title="图标" class="font-semibold" />
-            <div class="flex-1 min-h-0 overflow-y-auto">
+            <van-cell title="图标" :value="form.icon" class="font-semibold" />
+            <div class="flex-1 min-h-0">
               <div class="choice-grid icon-choice-grid">
                 <button
                   v-for="icon in icons"
                   :key="icon"
                   type="button"
+                  :aria-pressed="form.icon === icon"
                   @click="form.icon = icon"
                   class="choice-button icon-choice"
                   :class="form.icon === icon 
@@ -46,9 +48,9 @@
             </div>
           </van-cell-group>
 
-          <div class="flex justify-end space-x-3 pt-6">
+          <div class="manager-footer">
             <van-button
-              type="default"
+              type="default" native-type="button"
               @click="handleCancel"
               class="!px-6 min-w-[100px] rounded-lg"
             >
@@ -133,7 +135,7 @@ const handleSubmit = async () => {
 };
 
 // 监听编辑状态
-watch(() => props.category, (newCategory) => {
+watch(() => props.show ? props.category : undefined, (newCategory) => {
   if (newCategory) {
     form.name = newCategory.name;
     form.icon = newCategory.icon || '';
@@ -214,7 +216,7 @@ const icons = [
 .category-field :deep(.van-field:focus-within) {
   background: white;
   border-color: var(--color-warm-400);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+  box-shadow: 0 0 0 3px rgba(22, 78, 67, 0.1);
 }
 
 .category-field :deep(.van-field__control) {
@@ -246,7 +248,7 @@ const icons = [
 
 .choice-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 0 0 3px rgba(22, 78, 67, 0.2);
 }
 
 .icon-choice {
@@ -256,38 +258,18 @@ const icons = [
 
 .icon-choice:hover {
   background: white;
-  box-shadow: 0 8px 18px rgba(124, 45, 18, 0.1);
+  box-shadow: 0 8px 18px rgba(17, 62, 53, 0.1);
   transform: translateY(-1px);
 }
 
 .icon-choice.is-selected {
   background: white;
   border-color: var(--color-warm-500);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16), 0 10px 18px rgba(124, 45, 18, 0.12);
+  box-shadow: 0 0 0 3px rgba(22, 78, 67, 0.16), 0 10px 18px rgba(17, 62, 53, 0.12);
 }
 
 :deep(.van-popup__content) {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-:deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
-  border: none;
-  box-shadow: var(--shadow-warm);
-  font-weight: 600;
-}
-
-:deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
-}
-
-:deep(.van-button--default) {
-  border-color: var(--color-warm-300);
-  color: var(--color-warm-700);
-}
-
-:deep(.van-button--default:active) {
-  background: var(--color-warm-50);
-  border-color: var(--color-warm-400);
-}
-</style> 
+</style>

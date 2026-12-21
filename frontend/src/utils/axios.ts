@@ -1,6 +1,12 @@
 import axios from 'axios';
 import { useAuthStore } from '@/stores/auth';
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    sessionToken?: string
+  }
+}
+
 const instance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 10000,
@@ -14,6 +20,9 @@ instance.interceptors.request.use(
   (config) => {
     const authStore = useAuthStore();
     const token = authStore.getTokenFromCookie();
+    if (config.sessionToken && config.sessionToken !== token) {
+      throw new axios.CanceledError('登录状态已变化')
+    }
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -30,12 +39,18 @@ instance.interceptors.response.use(
     return response;
   },
   async (error) => {
+    if (axios.isCancel(error)) return Promise.reject(error)
     if (error.response) {
       const { status } = error.response;
       const { message } = error.response?.data || {}
       const authStore = useAuthStore();
 
-      if (status === 401) {
+      if (status === 401 && (error.config?.sessionToken ||
+          error.config?.headers?.Authorization !== `Bearer ${authStore.getTokenFromCookie()}`)) {
+        showToast('登录状态已变化，请刷新页面')
+        return Promise.reject(error)
+      }
+      if (status === 401 && !error.config?.url?.startsWith('/auth/')) {
         try {
           await authStore.refreshAccessToken();
           const config = error.config;

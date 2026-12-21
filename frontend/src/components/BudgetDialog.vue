@@ -9,9 +9,9 @@
   >
     <div class="flex flex-col overflow-hidden">
       <!-- 头部 -->
-      <div class="flex justify-between items-center p-6 border-b border-warm-200 bg-gradient-warm-subtle">
+      <div class="flex justify-between items-center p-6 border-b border-warm-200 bg-primary-50">
         <div class="flex items-center space-x-3">
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-warm-400 to-warm-600 flex items-center justify-center shadow-warm">
+          <div class="w-12 h-12 rounded-xl bg-primary-600 flex items-center justify-center shadow-warm">
             <span class="text-2xl">💰</span>
           </div>
           <h2 class="text-xl font-display font-bold text-gray-900">设置预算</h2>
@@ -300,7 +300,7 @@ const handleAmountFieldBlur = () => {
 :deep(.van-field:focus-within) {
   background: white;
   border-color: var(--color-warm-400);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+  box-shadow: 0 0 0 3px rgba(22, 78, 67, 0.1);
 }
 
 :deep(.van-field__label) {
@@ -315,12 +315,12 @@ const handleAmountFieldBlur = () => {
 }
 
 :deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
+  background: var(--forest);
   border: none;
 }
 
 :deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
+  background: var(--color-warm-700);
 }
 
 :deep(.van-button--default) {

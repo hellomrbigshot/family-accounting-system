@@ -19,7 +19,7 @@ class CategoryApi {
   private baseUrl = '/categories'
 
   async getList(query?: CategoryQuery) {
-    const response = await axios.get(this.baseUrl, { params: query })
+    const response = await axios.get<CategoryData[]>(this.baseUrl, { params: query })
     return response.data
   }
 

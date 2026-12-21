@@ -96,7 +96,7 @@ export const useAccountStore = defineStore('account', () => {
         return false
       }
 
-      const response = await accountApi.transfer(data)
+      await accountApi.transfer(data)
       await fetchAccounts()
       showToast('转账成功')
       return true

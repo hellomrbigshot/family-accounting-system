@@ -146,3 +146,92 @@ AC 定义：[voice/SPEC.md](../workflow/history/features/voice/SPEC.md)。
 | 大重构 | 同上 |
 
 CI 不跑 E2E；本地 / 发版前执行。
+
+### 家庭助手
+
+| AC | 覆盖 | 脚本或说明 |
+|---|---|---|
+| AC-1 | automated | assistant.sh 模拟多笔小额和语音大额待确认 |
+| AC-2 | automated | assistant.sh 逐笔撤销。金额纠错弹窗另见 [探索步骤](scenarios/assistant.md) |
+| AC-3 | automated | assistant.sh 分组金额、占比及移动布局 |
+| AC-4 | verify-only | [本机偏好](scenarios/assistant.md)，避免更改测试家庭已有设置 |
+| AC-5 | automated | assistant.sh 最大单笔提示，预算边界由探索步骤补充 |
+| AC-6 | automated | assistant.sh 模拟数量误识别，assistantAmount.test.mjs 检查日期、简写和金额对应 |
+| AC-7 | automated | assistant.sh 验证重试编号不变，expenseCreate.test.ts 检查唯一索引、重放与冲突 |
+| AC-8 | automated | assistant.sh 暂停解析，模拟离页取消和 Cookie 变化，确认无新增写入 |
+| AC-9 | automated | expenseStats.test.ts 验证多分类 ObjectId 条件与非法输入，分页合计另用临时数据库复核 |
+| AC-10 | verify-only | [部署检查](scenarios/assistant.md)，实际触发依赖 GitHub 和生产环境，避免测试发布 |
+
+### 首页对话改版
+
+| AC | 覆盖 | 脚本或说明 |
+|---|---|---|
+| UI-1 | automated | smoke.sh 首页总览、最近支出和预算弹窗，assistant.sh 消费摘要 |
+| UI-2 | automated | voice-tags.sh 更多入口及语音填表，assistant.sh 常驻输入和语音记账 |
+| UI-3 | automated | assistant.sh 连续追问、结束、金额内联修改、撤销和大额确认 |
+| UI-4 | automated | assistant.sh 手机宽度、底部输入区与滚动容器、导航边界 |
+
+### 首页细节打磨
+
+| AC | 覆盖 | 说明 |
+|---|---|---|
+| P1 | automated | assistant.sh 检查空闲输入栏、速览快捷问题、查询后隐藏及输入时的入账提示 |
+| P2 | automated | assistant.sh 检查首页金额颜色，布局和图标另做视觉核对 |
+| P3 | verify-only | 字距、留白及首屏可读性依赖视觉对比，步骤见 scenarios/assistant.md |
+
+### 账本全站改版
+
+| AC | 覆盖 | 断言 |
+|---|---|---|
+| S1 | automated | ledger.sh 查看分日标题、智能查账、清除及 category/keyword/page/isExtra 请求，smoke.sh 长列表分页 |
+| S2 | automated | ledger.sh 峰值占比、自然语言切换筛选与点击明细，assistant.sh 追问 |
+| S3 | automated | expenseStats.test.ts 后端分组、房间、分类、备注、日期隔离及旧日历兼容，assistant.sh 聚合响应 |
+| S4 | automated | ledger.sh 热度标记、偏高及单日下钻 |
+| S5 | automated | smoke.sh 管理页和更多，ledger.sh 标签直达，auth.sh 登出 |
+
+### 窄屏与桌面交互精修
+
+| AC | 覆盖 | 说明 |
+|---|---|---|
+| U1 | automated | ledger.sh 在 320px 验证完整日期、月份、快捷范围与回到本月 |
+| U2 | automated | ledger.sh 无数据扩大至近一年、日期自定义与图表下钻 |
+| U3 | automated | ledger.sh 搜索分类、无结果和菜单可点区域；标签编辑取消另行浏览器复核 |
+| U4 | verify-only | 多列间距与触达体验需人工判断，见 scenarios/assistant.md |
+| U5 | automated | pnpm test:e2e 及上述视口断言，主观评价单列 |
+
+### 前端类型修复
+
+| AC | 覆盖 | 说明 |
+|---|---|---|
+| T1 | automated | pnpm --dir frontend type-check 检查 tsconfig.app.json，前端 build 先执行同一检查 |
+| T2 | automated | smoke.sh 检查虚拟列表与滚动，ledger.sh 检查报表下钻及分类菜单。DEV 桥异常参数另见 scenarios/assistant.md |
+
+### 森林绿主题
+
+| AC | 覆盖 | 说明 |
+|---|---|---|
+| G1 | automated | smoke.sh 检查全局背景色及无背景图片。登录、注册和卡片层次另见 scenarios/assistant.md |
+| G2 | automated | smoke.sh 检查 AI 图标前景和底色。图表、弹窗、预算提醒及用户色需视觉复核 |
+
+### 主题按钮与 PWA 资源
+
+| AC | 覆盖 | 说明 |
+|---|---|---|
+| B1 | automated | auth.sh、ab_logout 检查登录按钮、退出与确认文字的计算颜色。提示样式另见 scenarios/pwa.md |
+| B2 | automated | auth.sh 校验单一清单、可遮罩图标及所有安装图标和 Apple 图标的实际尺寸。生产缓存及系统安装另行验证 |
+
+### PWA 确认更新
+
+| AC | 覆盖 | 说明 |
+|---|---|---|
+| U1 | verify-only | 需同源两个生产包和真实 SW，见 scenarios/pwa.md |
+| U2 | automated | smoke.sh 验证版本号、检查入口和无 SW 环境反馈。生产前台与计时检查另行验证 |
+| U3 | verify-only | 需带等待 worker 或开发桥模拟，检查延后、草稿及录音保护，见 scenarios/pwa.md |
+| U4 | verify-only | 浏览器激活、缓存和版本切换时序依赖生产包，见 scenarios/pwa.md |
+
+### 家庭账本图标定稿
+
+| AC | 覆盖 | 说明 |
+|---|---|---|
+| I1 | automated | auth.sh 校验登录标识与 SVG 引用一致、两种 favicon 可解码、安装图标尺寸符合清单 |
+| I2 | verify-only | 离线读取、遮罩裁切与视觉辨识需要生产包和浏览器模拟，见 scenarios/pwa.md |

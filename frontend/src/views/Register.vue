@@ -1,16 +1,10 @@
 <template>
-  <div class="min-h-screen bg-gradient-warm-subtle flex items-center justify-center p-4 animate-fade-in">
+  <div class="min-h-screen bg-primary-50 flex items-center justify-center p-4 animate-fade-in">
     <div class="max-w-md w-full">
-      <div class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-warm-lg p-8 space-y-6 transform transition-all duration-300 hover:shadow-warm-lg card-hover animate-scale-in">
+      <div class="bg-white rounded-3xl shadow-warm-lg p-8 space-y-6 transform transition-all duration-300 hover:shadow-warm-lg card-hover animate-scale-in">
         <div class="text-center space-y-4">
-          <div class="flex justify-center">
-            <div class="w-20 h-20 gradient-warm rounded-2xl flex items-center justify-center shadow-warm transform transition-all duration-300 hover:scale-110 hover:rotate-3">
-              <svg class="w-10 h-10 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
-              </svg>
-            </div>
-          </div>
-          <h2 class="text-3xl font-display font-bold bg-gradient-to-r from-warm-600 to-warm-500 bg-clip-text text-transparent">
+          <img src="/favicon.svg?icon=house-yuan" width="80" height="80" class="mx-auto" alt="" />
+          <h2 class="text-3xl font-display font-bold text-primary-600">
             注册账号
           </h2>
           <p class="text-gray-600 font-medium">
@@ -57,7 +51,7 @@
               native-type="submit"
               block
               :loading="loading"
-              class="gradient-warm text-white font-medium py-3 px-4 rounded-xl shadow-warm hover:shadow-warm-lg transform transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+              class="font-medium rounded-xl"
             >
               {{ loading ? '注册中...' : '注册' }}
             </van-button>
@@ -124,24 +118,24 @@ const onSubmit = async () => {
   color: var(--color-warm-700);
 }
 
-.register-field :deep(.van-field) {
+.register-field.van-field {
   background: var(--color-warm-50);
   border-radius: 0.75rem;
   transition: all 0.2s ease;
 }
 
-.register-field :deep(.van-field:focus-within) {
-  background: white;
-  border-color: var(--color-warm-400);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+.register-field.van-field:focus-within {
+  background: var(--mint);
+  box-shadow: 0 0 0 3px rgba(22, 78, 67, 0.1);
 }
 
 :deep(.van-button--primary) {
   border: none;
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
+  background: var(--forest);
+  border-radius: 14px;
 }
 
 :deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
+  background: var(--color-warm-700);
 }
 </style> 

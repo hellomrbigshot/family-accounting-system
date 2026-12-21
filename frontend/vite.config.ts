@@ -5,6 +5,7 @@ import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { VantResolver } from '@vant/auto-import-resolver'
 import { VitePWA } from 'vite-plugin-pwa'
+import { version } from './src/version.json'
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -52,9 +53,25 @@ export default defineConfig({
     Components({
       resolvers: [VantResolver()]
     }),
+    // 版本号随新 worker 一起下载，离线时也能识别实际等待中的版本。
+    {
+      name: 'pwa-worker-version',
+      apply: 'build',
+      generateBundle() {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'pwa-version.js',
+          source: `self.addEventListener('message', event => {
+            if (event.data?.type === 'GET_VERSION') event.ports[0]?.postMessage(${JSON.stringify(version)})
+          })`
+        })
+      }
+    },
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       workbox: {
+        importScripts: ['/pwa-version.js'],
+        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^icon$/],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
         runtimeCaching: [
           {
@@ -85,68 +102,17 @@ export default defineConfig({
           },
         ],
         cleanupOutdatedCaches: true,
-        skipWaiting: true,
+        skipWaiting: false,
         clientsClaim: true,
       },
-      manifest: {
-        name: '家庭账本',
-        short_name: '账本',
-        description: '一个简单易用的家庭账本，帮助您更好地管理家庭财务',
-        theme_color: '#6366F1',
-        background_color: '#ffffff',
-        display: 'standalone',
-        orientation: 'portrait',
-        start_url: '/',
-        scope: '/',
-        lang: 'zh-CN',
-        categories: ['finance', 'productivity'],
-        icons: [
-          {
-            src: '/icons/icon-72x72.png',
-            sizes: '72x72',
-            type: 'image/png',
-            purpose: 'any maskable'
-          },
-          {
-            src: '/icons/icon-152x152.png',
-            sizes: '152x152',
-            type: 'image/png',
-            purpose: 'any maskable'
-          },
-          {
-            src: '/icons/icon-192x192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any maskable'
-          },
-          {
-            src: '/icons/icon-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ],
-        // screenshots: [
-        //   {
-        //     src: '/screenshots/desktop.png',
-        //     sizes: '1280x720',
-        //     type: 'image/png',
-        //     form_factor: 'wide'
-        //   },
-        //   {
-        //     src: '/screenshots/mobile.png',
-        //     sizes: '390x844',
-        //     type: 'image/png',
-        //     form_factor: 'narrow'
-        //   }
-        // ]
-      },
+      // index.html 在开发和生产环境共用 public/manifest.json。
+      manifest: false,
       devOptions: {
         enabled: false,
         type: 'module'
       },
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
-      injectRegister: 'auto'
+      includeAssets: ['manifest.json'],
+      injectRegister: false // 由更新组件注册，只有用户确认的窗口才刷新
     })
   ],
   resolve: {

@@ -1,112 +1,47 @@
 <template>
-  <div class="container mx-auto px-4 pt-6">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-      <!-- 预算卡片 -->
-      <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-warm p-6 mb-4 card-hover">
-        <div class="flex justify-between items-center mb-6">
-          <h2 class="text-xl font-display font-bold text-gray-900">本月总览</h2>
-          <van-button
-            type="primary"
-            size="small"
-            @click="showBudgetDialog = true"
-            class="rounded-lg"
-          >
-            设置预算
-          </van-button>
-        </div>
-        <div class="space-y-4">
-          <div class="flex justify-between items-center">
-            <div class="flex flex-col space-y-1">
-              <span class="text-sm text-gray-600 font-medium">预算</span>
-              <span class="text-xl font-display font-bold text-gray-900">
-                {{ formatAmount(budgetStore.currentBudget?.amount) }}
-              </span>
-            </div>
-            <div class="flex flex-col items-end space-y-1">
-              <span class="text-sm text-gray-600 font-medium">支出</span>
-              <span :class="[
-                'text-3xl font-display font-bold transition-colors duration-300',
-                isOverBudget ? 'text-red-600' : 'text-warm-600'
-              ]">
-                {{ formatAmount(monthlyExpense) }}
-              </span>
-            </div>
+  <div class="home">
+    <AccountingAssistant :budget="budgetStore.currentBudget?.amount" @changed="handleRefresh" @manual="openManualExpense">
+      <template #overview>
+        <section class="overview">
+          <div>
+            <h2>本月总览 · 日常支出</h2>
+            <strong>{{ formatAmount(monthlyExpense) }}</strong>
+            <button @click="showBudgetDialog = true">
+              {{ budgetStore.currentBudget?.amount ? '预算 ' + formatAmount(budgetStore.currentBudget.amount) + ' · ' : '' }}设置预算 <van-icon name="arrow" />
+            </button>
           </div>
-          <div class="w-full bg-warm-100 rounded-full h-3 overflow-hidden shadow-inner">
-            <div
-              class="h-3 rounded-full transition-all duration-500 ease-out relative overflow-hidden"
-              :class="isOverBudget ? 'bg-red-600' : 'bg-warm-500'"
-              :style="{ width: `${Math.min(actualProgress, 100)}%` }"
-            >
-              <div class="absolute inset-0 bg-white/15"></div>
-            </div>
+          <div v-if="budgetStore.currentBudget?.amount" class="ring" :class="{ warning: actualProgress >= 80 }" :style="{ '--used': Math.min(actualProgress, 100) + '%' }">
+            <div><b>{{ actualProgress.toFixed(1) }}%</b>{{ isOverBudget ? '已超预算' : '已使用' }}</div>
           </div>
-          <div class="flex justify-between items-center text-sm">
-            <span class="text-gray-500">已使用</span>
-            <span :class="[
-              'font-bold',
-              isOverBudget ? 'text-red-600' : 'text-warm-600'
-            ]">
-              {{ actualProgress.toFixed(1) }}%
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 最近支出 -->
-      <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-warm p-6 card-hover">
-        <div class="flex justify-between items-center mb-6">
-          <h2 class="text-xl font-display font-bold text-gray-900">最近支出</h2>
-          <div class="flex space-x-2">
-            <van-button
-              type="default"
-              size="small"
-              @click="router.push('/expenses')"
-              class="rounded-lg"
-            >
-              查看全部
-            </van-button>
-            <van-button
-              type="primary"
-              size="small"
-              @click="router.push('/categories')"
-              class="rounded-lg"
-            >
-              分类管理
-            </van-button>
-          </div>
-        </div>
+          <van-icon v-else name="balance-o" size="38" color="#b6ebd7"/>
+        </section>
+      </template>
+      <template #voice>
+        <VoiceRecordButton @success="handleVoiceSuccess" />
+      </template>
+    </AccountingAssistant>
+    <section class="recent">
+      <header>
+        <h2>最近支出</h2>
+        <button @click="router.push('/categories')">分类管理</button>
+        <button @click="router.push('/expenses')">查看全部 <van-icon name="arrow" /></button>
+      </header>
         <ExpenseList
+          v-if="expenseStore.recentExpensesListLoading || expenseStore.recentExpenses.length"
+          class="ledger"
           :expenses="expenseStore.recentExpenses"
           :list-loading="expenseStore.recentExpensesListLoading"
           :show-refresh="true"
           :max-items="20"
-          empty-text="最近 7 天还没有支出，点 + 记一笔吧。"
+          empty-text="近七天还没有支出"
           finished-text="最近 7 天已显示全部"
           :refresh-handler="handleRefresh"
         />
+      <div v-else class="recent-empty">
+        <span>近七天暂无支出</span>
+        <button class="first-entry" @click="openManualExpense">手动记一笔</button>
       </div>
-    </div>
-
-    <!-- 悬浮按钮 -->
-    <van-floating-bubble
-      v-if="!showAddExpenseDialog"
-      class="home-floating-action home-floating-action--add"
-      axis="xy"
-      magnetic="x"
-      :gap="{ x: 24, y: 60 }"
-      teleport="body"
-      icon="plus"
-      @click="openManualExpense"
-    />
-
-    <!-- 独立语音按钮 -->
-    <VoiceRecordButton
-      v-if="!showAddExpenseDialog"
-      @success="handleVoiceSuccess"
-    />
-
+    </section>
     <!-- 预算设置对话框 -->
     <BudgetDialog v-model:show="showBudgetDialog" />
 
@@ -128,6 +63,7 @@ import { useExpenseStore } from '@/stores/expense';
 import { useCategoryStore } from '@/stores/category';
 import { useTagStore } from '@/stores/tag';
 import { formatAmount } from '@/utils/format'
+import AccountingAssistant from '@/components/AccountingAssistant.vue';
 import BudgetDialog from '@/components/BudgetDialog.vue';
 import ExpenseForm from '@/components/ExpenseForm.vue';
 import ExpenseList from '@/components/ExpenseList.vue';
@@ -291,23 +227,41 @@ watch(() => dayjs().month(), async (newMonth) => {
 </script>
 
 <style scoped>
-:deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
-  border: none;
-  box-shadow: var(--shadow-warm);
+.home {max-width:720px;margin:auto;padding:8px 18px 20px;color:var(--ink)}
+.overview,.recent header {display:flex;align-items:center;gap:14px}
+.overview {justify-content:space-between;border-radius:24px;padding:21px;color:white;background:radial-gradient(ellipse at 100% 120%,#407567,transparent 65%),#163f38}
+.overview h2,.overview button {color:#deeee4;font-size:13px;font-weight:400}
+.overview strong {display:block;font-size:clamp(25px,7.5vw,36px);letter-spacing:-1px;margin:4px 0 8px;overflow-wrap:anywhere}
+.overview>div:first-child {min-width:0}
+.ring {flex:none;padding:7px;border-radius:50%;background:conic-gradient(var(--progress, #98e0c2) var(--used),#ffffff26 0)}
+.ring.warning {--progress:#ffbc77}
+.ring div {border-radius:50%;width:74px;height:74px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#27554b;font-size:11px;color:#cee6da}
+.ring b {color:white;font-size:16px}
+.recent header {padding:22px 0 12px;font-size:13px;color:#596860}
+.recent h2 {font-size:17px;color:var(--ink);font-weight:650;margin-right:auto}
+.recent {padding:0 2px;--color-accent-green-light:var(--forest)}
+.ledger {border-radius:20px;overflow:hidden}
+.ledger :deep(.van-swipe-cell) {margin:0}
+.ledger :deep(.van-cell) {padding:14px 16px;align-items:center;border-radius:0}
+.ledger :deep(.van-cell__value) {font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;min-width:0;flex:0 0 auto}
+.ledger :deep(.expense-info) {position:relative;padding-left:42px;color:var(--ink);overflow-wrap:anywhere}
+.ledger :deep(.expense-icon) {position:absolute;left:0;top:4px;display:grid;place-items:center;width:34px;height:34px;background:var(--mint);border-radius:12px}
+.ledger :deep(.fallback-box) {display:none}
+.ledger :deep(.fallback-letter) {display:inline;font-size:15px;font-weight:600;color:var(--forest)}
+@media (hover:none) {
+  .ledger :deep(.van-cell:hover:not(:active)) {background:white}
 }
-
-:deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
-}
-
-:deep(.van-button--default) {
-  border-color: var(--color-warm-300);
-  color: var(--color-warm-700);
-}
-
-:deep(.van-button--default:active) {
-  background: var(--color-warm-50);
-  border-color: var(--color-warm-400);
+.ledger :deep(.expense-labels:not(:has(>div))) {display:none}
+.ledger :deep(.expense-note) {font-size:13px;margin:0;color:#54635e}
+.ledger :deep(.expense-date) {margin:0;color:var(--muted)}
+.ledger :deep(.van-swipe-cell+.van-swipe-cell::before) {content:"";display:block;height:1px;background:#edf0ec;margin:0 16px}
+.recent-empty {display:flex;align-items:center;justify-content:space-between;background:white;padding:12px;border-radius:18px;color:#52675d;font-size:13px}
+.first-entry {display:block;padding:11px 14px;background:var(--mint);color:var(--forest);border-radius:18px;font-size:14px}
+.recent header button,.overview button {min-height:38px}
+.overview {padding-block:17px 12px}
+@media(max-width:359px){
+  .recent header {gap:8px}
+  .recent header button {font-size:12px}
+  .overview {padding-inline:15px}
 }
 </style>

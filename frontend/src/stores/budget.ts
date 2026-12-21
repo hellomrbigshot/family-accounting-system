@@ -1,13 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { budgetApi } from '@/api/budget';
-import type { Budget } from '@/types/budget';
-
-const defaultBudget: Budget = {
-  amount: 0,
-  year: new Date().getFullYear(),
-  month: new Date().getMonth() + 1
-};
 
 export const useBudgetStore = defineStore('budget', () => {
   const currentBudget = ref<{

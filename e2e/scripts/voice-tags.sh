@@ -29,7 +29,8 @@ ab network route '**/api/voice/expense-from-voice' --body '{"rawText":"今天买
 ab_login
 
 echo "== 首次语音自动选中标签 =="
-ab click '.home-floating-action--voice'
+ab click '[data-testid=assistant-tools]'
+ab click '[data-testid=voice-form]'
 ab wait --text '正在录音'
 finish_recording
 ab wait '[data-testid="voice-rerecord"]'

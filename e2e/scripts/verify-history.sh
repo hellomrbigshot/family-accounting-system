@@ -118,7 +118,7 @@ else
   fail "expenses AC-2 新增支出"
 fi
 
-ab eval "(() => { const inp = document.querySelector('.van-search input, .van-field__control'); if (!inp) throw new Error('search'); inp.value='E2E支出'; inp.dispatchEvent(new Event('input',{bubbles:true})); })()"
+ab eval "(() => { const inp = document.querySelector('.search-line input, .van-search input, .van-field__control'); if (!inp) throw new Error('search'); inp.value='E2E支出'; inp.dispatchEvent(new Event('input',{bubbles:true})); })()"
 ab wait 800
 if ab eval "document.body.innerText.includes('${EXPENSE_MARK}') ? 'ok' : (()=>{throw 1})()" >/dev/null 2>&1; then
   pass "expenses AC-4 搜索"

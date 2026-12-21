@@ -9,9 +9,9 @@
   >
     <div class="h-full flex flex-col bg-warm-50/30">
       <!-- 头部 -->
-      <div class="flex justify-between items-center p-6 border-b border-warm-200 bg-gradient-warm-subtle">
+      <div class="flex justify-between items-center p-6 border-b border-warm-200 bg-primary-50">
         <div class="flex items-center space-x-3">
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-accent-blue-light to-accent-blue flex items-center justify-center shadow-lg">
+          <div class="w-12 h-12 rounded-xl bg-primary-600 flex items-center justify-center shadow-lg">
             <span class="text-2xl">📊</span>
           </div>
           <h2 class="text-xl font-display font-bold text-gray-900">筛选器管理</h2>
@@ -20,22 +20,22 @@
       </div>
 
       <!-- 当前筛选器 -->
-      <div v-if="currentFilter" class="p-4 bg-gradient-to-r from-accent-blue-light/20 via-accent-blue-light/10 to-warm-100/30 border-b border-accent-blue-light/30">
+      <div v-if="currentFilter" class="p-4 bg-primary-100 border-b border-primary-400/30">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-blue-light to-accent-blue flex items-center justify-center shadow-md">
+            <div class="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center shadow-md">
               <span class="text-lg">✨</span>
             </div>
             <div>
-              <p class="text-xs font-medium text-accent-blue-dark/70 mb-0.5">当前筛选器</p>
-              <p class="text-base font-display font-bold text-accent-blue-dark">{{ currentFilter.name }}</p>
+              <p class="text-xs font-medium text-primary-700/70 mb-0.5">当前筛选器</p>
+              <p class="text-base font-display font-bold text-primary-700">{{ currentFilter.name }}</p>
             </div>
           </div>
           <van-button
             size="small"
             type="default"
             @click="clearCurrentFilter"
-            class="rounded-lg border-accent-blue-light/30 text-accent-blue-dark hover:bg-accent-blue-light/10"
+            class="rounded-lg border-primary-400/30 text-primary-700 hover:bg-primary-400/10"
           >
             清除
           </van-button>
@@ -88,7 +88,7 @@
                 <div class="flex items-center space-x-2 flex-shrink-0">
                   <button
                     @click="applyFilter(filter)"
-                    class="p-2 rounded-lg bg-gradient-to-r from-accent-blue-light to-accent-blue text-white hover:from-accent-blue hover:to-accent-blue-dark transition-all duration-200 shadow-md hover:shadow-lg"
+                    class="p-2 rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-all duration-200 shadow-md hover:shadow-lg"
                     title="应用筛选器"
                   >
                     <van-icon name="play-circle-o" size="18" />
@@ -336,12 +336,12 @@ onMounted(() => {
 
 <style scoped>
 :deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
+  background: var(--forest);
   border: none;
 }
 
 :deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
+  background: var(--color-warm-700);
 }
 
 :deep(.van-button--default) {

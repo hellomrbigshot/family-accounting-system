@@ -35,11 +35,24 @@ jobs:
     - name: Install dependencies
       run: pnpm install --frozen-lockfile
 
+    - name: Run regression tests
+      run: |
+        pnpm --dir backend exec jest --runInBand
+        node --experimental-strip-types --test frontend/tests/*.test.mjs
+
     - name: Check if version was manually updated
       id: version-check
+      env:
+        BEFORE_SHA: ${{ github.event.before }}
       run: |
         LAST_COMMIT_MSG=$(git log -1 --pretty=%B)
-        if [[ "$LAST_COMMIT_MSG" == *"chore: bump version"* ]]; then
+        VERSION=$(node -p "require('./frontend/package.json').version")
+        PREVIOUS_VERSION="$VERSION"
+        # 合并或压缩提交可能改写提交信息，直接对比推送前后的发布版本。
+        if [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+          PREVIOUS_VERSION=$(git show "$BEFORE_SHA:frontend/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+        fi
+        if [[ "$VERSION" != "$PREVIOUS_VERSION" || "$LAST_COMMIT_MSG" == *"chore: bump version"* ]]; then
           echo "manual_version_update=true" >> $GITHUB_OUTPUT
           echo "✅ 检测到手动版本更新，跳过自动版本更新"
         else

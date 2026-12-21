@@ -1,87 +1,49 @@
 <template>
   <div>
-    <div class="mx-auto px-4 pb-6 pt-2">
+    <div class="ledger-page mx-auto px-4 pb-6 pt-2">
       <!-- 欢迎区域 -->
       <div class="mb-4">
         <PageHeader title="支出分析" :description="`今天是 ${currentDate}`" />
       </div>
 
-      <!-- 搜索区域 -->
-       <div class="py-2.5">
-        <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-warm p-4 mb-6">
-          <div class="grid grid-cols-2 gap-4">
-            <van-field
-              v-model="query.startDate"
-              readonly
-              is-link
-              placeholder="开始日期"
-              class="custom-field"
-              @click="showStartDatePicker = true"
-            />
-            <van-field
-              v-model="query.endDate"
-              readonly
-              is-link
-              placeholder="结束日期"
-              class="custom-field"
-              @click="showEndDatePicker = true"
-            />
-          </div>
-
-          <div class="mt-4">
-            <van-button size="small" type="primary" class="w-full rounded-lg" @click="handleSearch">
-              查询
-            </van-button>
-          </div>
-        </div>
-       </div>
-
-      <!-- 报表数据：加载中骨架屏，完成后展示（保留图表与 Vant 弹层动效） -->
-      <div v-if="loading" class="mb-4 space-y-4" aria-busy="true">
-        <van-skeleton class="rounded-2xl !h-28" title :row="1" />
-        <van-skeleton class="rounded-2xl !h-28" title :row="1" />
-        <van-skeleton class="rounded-2xl" title :row="4" />
-        <van-skeleton class="rounded-2xl" title :row="6" />
+      <LedgerQuestion :previous="applied" placeholder="例如，近半年餐饮趋势" @query="analyze" />
+      <div class="ledger-tabs">
+        <button v-for="p in periods" :key="p.months" :aria-pressed="!custom && applied.start === p.start && applied.end === today"
+          @click="period(p.months)">{{ p.name }}</button>
+        <button :aria-expanded="custom" @click="custom=!custom">自定义</button>
       </div>
-      <template v-else>
-        <!-- 总金额统计卡片 -->
-        <div class="bg-gradient-to-r from-red-500 to-red-600 rounded-2xl shadow-lg p-6 mb-4 card-hover">
-          <div class="text-center">
-            <h3 class="text-white text-sm font-semibold mb-3 uppercase tracking-wide">时间段总支出</h3>
-            <div class="text-white text-4xl font-display font-bold">
-              {{ formatAmount(totalAmount) }}
-            </div>
-          </div>
+      <div v-if="custom" class="date-range">
+        <DateRangeBar :start="query.startDate" :end="query.endDate"
+          @start="showStartDatePicker=true" @end="showEndDatePicker=true" @apply="handleSearch"/>
+      </div>
+      <van-skeleton v-if="loading" title :row="6" />
+      <p v-else-if="failure" role="status">{{ failure }}</p>
+      <div v-else-if="report && !report.count" class="empty-report">
+        <van-icon name="chart-trending-o" size="30"/>
+        <h2>这段时间没有匹配的支出</h2>
+        <small>{{ report.range }}</small>
+        <div>
+          <button v-if="applied.category || applied.regular || applied.keyword"
+            @click="analyze({...applied, category:'',regular:false,keyword:''})">清除筛选</button>
+          <button v-else-if="applied.start !== periods[2].start" @click="period(12)">查看近一年</button>
+          <button v-else @click="custom=true; showStartDatePicker=true">换个时间</button>
+          <router-link to="/">去记一笔</router-link>
         </div>
-
-        <!-- 额外支出统计卡片 -->
-        <div class="bg-gradient-to-r from-warm-500 to-warm-600 rounded-2xl shadow-lg p-6 mb-4 card-hover">
-          <div class="text-center">
-            <h3 class="text-white text-sm font-semibold mb-3 uppercase tracking-wide">额外支出</h3>
-            <div class="text-white text-4xl font-display font-bold">
-              {{ formatAmount(extraAmount) }}
-            </div>
-          </div>
-        </div>
-
-        <!-- 趋势分析 -->
-        <trend-analysis
-          :data="reportData.trend"
-          :loading="loading"
-          class="mb-6"
-        />
-
-        <!-- 分类分析 -->
-        <category-analysis
-          :data="reportStore.data"
-          :loading="loading"
-        />
+      </div>
+      <InsightChart v-else-if="report" :query="applied" :report="report" @query="analyze"/>
+      <button class="classic" :aria-expanded="classic" @click="toggleClassic">全部分类与趋势 <van-icon :name="classic ? 'arrow-up' : 'arrow-down'"/></button>
+      <template v-if="classic">
+        <van-loading v-if="classicBusy"/>
+        <template v-else>
+          <p class="mb-4">时间段总支出 {{ formatAmount(totalAmount) }} · 额外支出 {{ formatAmount(extraAmount) }}</p>
+          <trend-analysis :data="reportStore.data.trends" :loading="false" class="mb-6"/>
+          <category-analysis :data="reportStore.data" :loading="false"/>
+        </template>
       </template>
-
       <!-- 日期选择器 -->
-      <van-popup v-model:show="showStartDatePicker" position="bottom" round>
+      <van-popup teleport="body" v-model:show="showStartDatePicker" position="bottom" round>
         <van-date-picker
-          v-model="currentStartDate"
+          :model-value="currentStartDate"
           title="选择开始日期"
           :min-date="minDate"
           :max-date="maxDate"
@@ -90,9 +52,9 @@
         />
       </van-popup>
 
-      <van-popup v-model:show="showEndDatePicker" position="bottom" round>
+      <van-popup teleport="body" v-model:show="showEndDatePicker" position="bottom" round>
         <van-date-picker
-          v-model="currentEndDate"
+          :model-value="currentEndDate"
           title="选择结束日期"
           :min-date="minDate"
           :max-date="maxDate"
@@ -105,12 +67,16 @@
 </template>
 
 <script setup lang="ts">
+import DateRangeBar from '@/components/DateRangeBar.vue'
 import TrendAnalysis from '@/components/TrendAnalysis.vue';
 import CategoryAnalysis from '@/components/CategoryAnalysis.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { useReportStore } from '@/stores/report';
 import { formatAmount } from '@/utils/format';
-import type { ReportData } from '@/api/report';
+import LedgerQuestion from '@/components/LedgerQuestion.vue'
+import InsightChart from '@/components/InsightChart.vue'
+import { summarize, type Query } from '@/api/insights'
+import { useCategoryStore } from '@/stores/category'
 import dayjs from '@/utils/dayjs';
 
 const reportStore = useReportStore();
@@ -131,46 +97,73 @@ const query = reactive({
   endDate: dayjs().format('YYYY-MM-DD')
 });
 
-const reportData = reactive({
-  trend: {
-    expenses: {} as Record<string, number>
-  }
-});
-
-const currentStartDate = ref<string[]>([
-  dayjs().year().toString(),
-  (dayjs().month() + 1).toString().padStart(2, '0'),
-  dayjs().date().toString().padStart(2, '0')
-]);
-
-const currentEndDate = ref<string[]>([
-  dayjs().year().toString(),
-  (dayjs().month() + 1).toString().padStart(2, '0'),
-  dayjs().date().toString().padStart(2, '0')
-]);
-
-const handleSearch = async () => {
-  loading.value = true;
+const today = dayjs().format('YYYY-MM-DD')
+const periods = [1,6,12].map((months,i) => ({
+  months, name:['本月','近半年','近一年'][i], start:dayjs().subtract(months-1,'month').startOf('month').format('YYYY-MM-DD')
+}))
+const custom = ref(false)
+const classic = ref(false)
+const classicBusy = ref(false)
+const failure = ref('')
+const currentStartDate = ref(query.startDate.split('-'))
+const currentEndDate = ref(query.endDate.split('-'))
+const report = ref<Awaited<ReturnType<typeof summarize>>>()
+const applied = ref<Query>({ start:query.startDate,end:query.endDate,category:'',keyword:'',regular:false,group:'category' })
+const categories = useCategoryStore()
+let revision = 0
+async function analyze(q: Query) {
+  if (q.start > q.end) return void showToast('开始日期不能晚于结束日期')
+  const id = ++revision
+  classic.value = false
+  loading.value = true
+  failure.value = ''
+  applied.value = q
+  query.startDate = q.start
+  query.endDate = q.end
+  currentStartDate.value = q.start.split('-')
+  currentEndDate.value = q.end.split('-')
   try {
-    await reportStore.fetchReport(query);
-    if (reportStore.data) {
-      reportData.trend = reportStore.data.trends;
-    }
-  } catch (error) {
-    console.error('Failed to fetch reports:', error);
+    if (!categories.allCategoriesForMapping.length) await categories.fetchAllCategoriesForMapping()
+    const result = await summarize(q)
+    if (id === revision) report.value = result
+  } catch {
+    if (id === revision) failure.value = '分析加载失败，请重新选择时间范围'
   } finally {
-    loading.value = false;
+    if (id === revision) loading.value = false
   }
-};
+}
+function period(months:number) {
+  custom.value = false
+  analyze({ start:dayjs().subtract(months-1,'month').startOf('month').format('YYYY-MM-DD'),
+    end:dayjs().format('YYYY-MM-DD'), group:months===1?'category':'month', category:'',keyword:'',regular:false })
+}
+function handleSearch() {
+  analyze({ ...applied.value,start:query.startDate,end:query.endDate })
+}
+async function toggleClassic() {
+  if (classicBusy.value) return
+  classic.value = !classic.value
+  if (!classic.value) return
+  classicBusy.value = true
+  try {
+    await reportStore.fetchReport({ startDate:applied.value.start,endDate:applied.value.end + 'T23:59:59.999Z' })
+    if (reportStore.error) throw Error(reportStore.error)
+  } catch {
+    classic.value = false
+    showToast('报表加载失败')
+  } finally { classicBusy.value = false }
+}
 
 const onStartDateConfirm = ({ selectedValues }: { selectedValues: string[] }) => {
   const [year, month, day] = selectedValues;
+  currentStartDate.value = [...selectedValues]
   query.startDate = dayjs(`${year}-${month}-${day}`).format('YYYY-MM-DD');
   showStartDatePicker.value = false;
 };
 
 const onEndDateConfirm = ({ selectedValues }: { selectedValues: string[] }) => {
   const [year, month, day] = selectedValues;
+  currentEndDate.value = [...selectedValues]
   query.endDate = dayjs(`${year}-${month}-${day}`).format('YYYY-MM-DD');
   showEndDatePicker.value = false;
 };
@@ -187,41 +180,17 @@ const extraAmount = computed(() => {
 
 // 初始加载
 onMounted(() => {
-  handleSearch();
+  period(1);
 });
 </script>
 
 <style scoped>
-.custom-field :deep(.van-field) {
-  background: var(--color-warm-50);
-  border-radius: 0.75rem;
-  border: 1px solid var(--color-warm-200);
-  transition: all 0.2s ease;
-}
-
-.custom-field :deep(.van-field:focus-within) {
-  background: white;
-  border-color: var(--color-warm-400);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
-}
-
-.custom-field :deep(.van-field__control) {
-  font-size: 14px !important;
-  color: #1e293b !important;
-  font-family: var(--font-body);
-}
-
-.custom-field :deep(.van-field__placeholder) {
-  color: #94a3b8 !important;
-}
-
-:deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
-  border: none;
-  box-shadow: var(--shadow-warm);
-}
-
-:deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
-}
-</style> 
+.date-range {margin:14px 0}
+.empty-report {background:white;text-align:center;border-radius:22px;padding:26px 12px 16px;color:var(--forest)}
+.empty-report h2 {font-weight:650;font-size:17px;margin:10px 0 4px}
+.empty-report small {display:block;color:var(--muted);overflow-wrap:anywhere}
+.empty-report div {display:flex;justify-content:center;gap:10px;margin-top:18px}
+.empty-report button,.empty-report a {font-size:14px;color:var(--forest);padding:11px 14px;border-radius:20px;background:#eaf3ed}
+.empty-report button {background:var(--forest);color:white}
+.classic{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--forest);background:white;padding:14px;border-radius:16px;margin:14px 0;width:100%}
+</style>

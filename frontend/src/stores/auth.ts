@@ -169,23 +169,23 @@ export const useAuthStore = defineStore('auth', () => {
 
   // 获取用户信息
   const fetchUserInfo = async () => {
+    const currentToken = getTokenFromCookie()
     try {
-      const token = getTokenFromCookie();
-      if (!token) {
+      if (!currentToken) {
         throw new Error('No token found');
       }
 
       const response = await axios.get('/auth/user', {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
+        sessionToken: currentToken
       });
+      if (currentToken !== getTokenFromCookie()) return false
+      token.value = currentToken
       user.value = response.data;
       return true;
     } catch (error) {
-      console.error('Failed to fetch user info:', error);
-      // 如果获取用户信息失败，清除认证状态
-      clearAuthCookies();
+      if (currentToken !== getTokenFromCookie()) return false
+      // 临时断网时保留凭证，只有服务端拒绝身份时清除。
+      if ((error as { response?: { status: number } }).response?.status === 401) clearAuthCookies()
       token.value = null;
       refreshToken.value = null;
       user.value = null;
@@ -210,33 +210,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   // 检查是否已登录
   const isAuthenticated = async () => {
-    const token = getTokenFromCookie();
-    if (!token) {
-      return false;
-    }
-
-    // 如果已经有用户信息，直接返回 true
-    if (user.value) {
-      return true;
-    }
-
-    // 否则尝试获取用户信息
-    try {
-      const success = await fetchUserInfo();
-      if (!success) {
-        // 如果获取用户信息失败，尝试刷新 token
-        try {
-          await refreshAccessToken();
-          // 刷新 token 成功后再次尝试获取用户信息
-          return await fetchUserInfo();
-        } catch (error) {
-          return false;
-        }
-      }
-      return success;
-    } catch (error) {
-      return false;
-    }
+    const currentToken = getTokenFromCookie()
+    if (!currentToken) return false
+    if (user.value && token.value === currentToken) return true
+    return fetchUserInfo()
   };
 
   return {

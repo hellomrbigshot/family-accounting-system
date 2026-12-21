@@ -6,7 +6,7 @@ import type {
   ExpenseListPagination,
   ExpenseListSummary,
   ExpenseQuery,
-  ExpenseStats
+  ExpenseStatsResponse
 } from '@/api/expense'
 import dayjs from '@/utils/dayjs'
 
@@ -30,7 +30,7 @@ export const useExpenseStore = defineStore('expense', () => {
   const recentExpenses = ref<ExpenseData[]>([])
   const expensesPagination = ref<ExpenseListPagination>(emptyPagination())
   const expensesSummary = ref<ExpenseListSummary>(emptySummary())
-  const stats = ref<ExpenseStats | null>(null)
+  const stats = ref<ExpenseStatsResponse | null>(null)
   const loading = ref(false)
   const expensesListLoading = ref(false)
   const expensesLoadingMore = ref(false)

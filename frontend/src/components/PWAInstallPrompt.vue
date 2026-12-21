@@ -7,16 +7,14 @@
   >
     <div class="p-6">
       <div class="text-center mb-4">
-        <div class="w-16 h-16 mx-auto mb-3 bg-primary-100 rounded-full flex items-center justify-center">
-          <span class="text-2xl">📱</span>
-        </div>
+        <img src="/favicon.svg?icon=house-yuan" width="64" height="64" class="mx-auto mb-3" alt="" />
         <h3 class="text-lg font-medium text-gray-900 mb-2">安装家庭账本</h3>
         <p class="text-sm text-gray-600">
           将应用添加到主屏幕，享受更快的访问速度和离线使用体验
         </p>
       </div>
       
-      <div class="flex space-x-3">
+      <div class="flex space-x-3 app-prompt-actions">
         <van-button
           type="default"
           size="large"

@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-warm">
+  <div class="bg-white rounded-2xl shadow-warm">
     <div v-if="listLoading" class="p-6 space-y-4" aria-busy="true">
       <van-skeleton title avatar :row="2" />
       <van-skeleton
@@ -10,144 +10,49 @@
         class="rounded-xl overflow-hidden"
       />
     </div>
-    <div v-else class="p-6">
-      <div class="flex items-center justify-between mb-8">
-        <div class="flex items-center space-x-4">
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-warm-400 to-warm-600 flex items-center justify-center shadow-warm">
-            <span class="text-2xl">📁</span>
+    <div v-else class="manager">
+      <div class="manager-head">
+        <input v-model="term" aria-label="搜索分类" type="search" :placeholder="'搜索 ' + categories.length + ' 个分类'"/>
+        <button @click="editingCategory=null; showCategoryForm=true">＋ 新建分类</button>
+      </div>
+      <p v-if="term && !matches.length" class="manager-empty">没有匹配的分类</p>
+      <template v-for="group in groups" :key="group.name">
+        <section v-if="group.items.length">
+          <h2>{{ group.name }} <small>{{ group.items.length }}</small></h2>
+          <div class="manager-grid">
+            <van-swipe-cell v-for="category in group.items" :key="category.id" class="category-item">
+              <div class="manager-row">
+                <button class="manager-name" @click="handleCategoryClick(category)">
+                  <span class="category-symbol">{{ category.icon || category.name.slice(0,1) }}</span>
+                  <span>{{ category.name }}</span>
+                </button>
+                <button class="manager-options" :aria-label="category.name+'的操作'" @click="options=category">
+                  <van-icon name="ellipsis" size="22"/>
+                </button>
+              </div>
+              <template #right>
+                <div class="flex h-full">
+                  <button v-if="category.isSystem" class="manager-danger" @click="handleDisableSystemCategory(category)">禁用</button>
+                  <template v-else>
+                    <button class="manager-edit" @click="handleEdit(category)">编辑</button>
+                    <button class="manager-danger" @click="handleDelete(category)">删除</button>
+                  </template>
+                </div>
+              </template>
+            </van-swipe-cell>
           </div>
-          <div>
-            <h2 class="text-2xl font-display font-bold text-gray-900 mb-1">支出分类</h2>
-            <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-warm-100 text-warm-700 border border-warm-200">
-              {{ categoryCount }} 个分类
-            </div>
-          </div>
+        </section>
+      </template>
+      <van-action-sheet teleport="body" :show="!!options" :title="options?.name" cancel-text="取消" @update:show="open => { if (!open) options=null }">
+        <div v-if="options" class="manager-sheet">
+          <button @click="handleCategoryClick(options)">查看支出</button>
+          <button v-if="options.isSystem" @click="handleDisableSystemCategory(options); options=null">禁用</button>
+          <template v-else>
+            <button @click="handleEdit(options); options=null">编辑</button>
+            <button @click="handleDelete(options); options=null">删除</button>
+          </template>
         </div>
-        <van-button 
-          type="primary" 
-          size="small" 
-          icon="plus" 
-          @click="showCategoryForm = true"
-          class="rounded-xl shadow-warm hover:shadow-warm-lg transition-all duration-200 hover:scale-105"
-        >
-          新建分类
-        </van-button>
-      </div>
-    
-    <!-- 系统固定分类 -->
-    <div v-if="systemCategories.length > 0" class="mb-8">
-      <div class="flex items-center space-x-3 mb-5">
-        <div class="w-1 h-6 bg-gradient-to-b from-warm-400 to-warm-600 rounded-full"></div>
-        <h3 class="text-base font-display font-bold text-gray-800">系统固定分类</h3>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-warm-200/80 text-warm-800 border border-warm-300">
-          {{ systemCategories.length }} 个
-        </span>
-      </div>
-      <div class="space-y-3">
-        <van-swipe-cell
-          v-for="category in systemCategories"
-          :key="category.id"
-          class="mb-2 category-item"
-        >
-          <div
-            class="flex items-center justify-between p-5 bg-gradient-to-r from-warm-50 via-warm-50/50 to-white rounded-2xl cursor-pointer hover:from-warm-100 hover:via-warm-100/50 hover:to-warm-50 transition-all duration-300 card-hover border border-warm-200/50 shadow-sm hover:shadow-md group"
-            @click="handleCategoryClick(category)"
-          >
-            <div class="flex items-center space-x-4">
-              <div class="relative">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-warm-300 via-warm-400 to-warm-500 flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300">
-                  <span class="text-2xl">{{ category.icon }}</span>
-                </div>
-                <div class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-warm-600 border-2 border-white flex items-center justify-center">
-                  <span class="text-xs text-white">🔒</span>
-                </div>
-              </div>
-              <div class="flex-1">
-                <p class="font-bold text-gray-900 font-display text-base mb-1">{{ category.name }}</p>
-                <div class="flex items-center space-x-2">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-warm-200/60 text-warm-800 border border-warm-300/50">
-                    系统固定
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center space-x-2">
-              <van-icon name="arrow" class="text-warm-400 group-hover:text-warm-600 transition-colors" />
-            </div>
-          </div>
-          <template #right>
-            <div class="flex h-full ml-[2px]">
-              <div
-                class="h-full flex-1 cursor-pointer text-white whitespace-nowrap flex items-center justify-center transition-all duration-200 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 font-semibold shadow-lg hover:shadow-xl"
-                @click.stop="handleDisableSystemCategory(category)"
-              >
-                禁用
-              </div>
-            </div>
-          </template>
-        </van-swipe-cell>
-      </div>
-    </div>
-
-    <!-- 家庭自定义分类 -->
-    <div v-if="customCategories.length > 0">
-      <div class="flex items-center space-x-3 mb-5">
-        <div class="w-1 h-6 bg-gradient-to-b from-accent-blue-light to-accent-blue rounded-full"></div>
-        <h3 class="text-base font-display font-bold text-gray-800">家庭自定义分类</h3>
-        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-accent-blue-light/20 text-accent-blue-dark border border-accent-blue-light/30">
-          {{ customCategories.length }} 个
-        </span>
-      </div>
-      <div class="space-y-3">
-        <van-swipe-cell
-          v-for="category in customCategories"
-          :key="category.id"
-          class="mb-2 category-item"
-        >
-          <div
-            class="flex items-center justify-between p-5 bg-gradient-to-r from-warm-50/80 via-accent-blue-light/5 to-white rounded-2xl cursor-pointer hover:from-warm-100/80 hover:via-accent-blue-light/10 hover:to-warm-50 transition-all duration-300 card-hover border border-warm-200/50 shadow-sm hover:shadow-md group"
-            @click="handleCategoryClick(category)"
-          >
-            <div class="flex items-center space-x-4">
-              <div class="relative">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent-blue-light via-accent-blue to-accent-blue-dark flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300">
-                  <span class="text-2xl">{{ category.icon }}</span>
-                </div>
-                <div class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-warm-500 border-2 border-white flex items-center justify-center">
-                  <span class="text-xs text-white">✨</span>
-                </div>
-              </div>
-              <div class="flex-1">
-                <p class="font-bold text-gray-900 font-display text-base mb-1">{{ category.name }}</p>
-                <p class="text-xs text-gray-500 flex items-center space-x-1">
-                  <span>创建于</span>
-                  <span class="font-medium text-warm-600">{{ formatDate(category.createdAt) }}</span>
-                </p>
-              </div>
-            </div>
-            <div class="flex items-center space-x-2">
-              <van-icon name="arrow" class="text-warm-400 group-hover:text-warm-600 transition-colors" />
-            </div>
-          </div>
-          <template #right>
-            <div class="flex h-full ml-[2px]">
-              <div
-                class="h-full flex-1 cursor-pointer text-white whitespace-nowrap flex items-center justify-center transition-all duration-200 bg-gradient-to-r from-warm-500 to-warm-600 hover:from-warm-600 hover:to-warm-700 font-semibold shadow-lg hover:shadow-xl"
-                @click.stop="handleEdit(category)"
-              >
-                编辑
-              </div>
-              <div
-                class="h-full flex-1 cursor-pointer text-white whitespace-nowrap flex items-center justify-center transition-all duration-200 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 font-semibold shadow-lg hover:shadow-xl"
-                @click.stop="handleDelete(category)"
-              >
-                删除
-              </div>
-            </div>
-          </template>
-        </van-swipe-cell>
-      </div>
-    </div>
+      </van-action-sheet>
 
     <!-- 空状态 -->
     <div v-if="categories.length === 0" class="p-16 text-center">
@@ -176,7 +81,7 @@
     />
 
     <!-- 删除确认对话框 -->
-    <van-dialog
+    <van-dialog teleport="body"
       v-model:show="showDeleteConfirm"
       title="确认删除"
       show-cancel-button
@@ -194,7 +99,7 @@
     </van-dialog>
 
     <!-- 禁用确认对话框 -->
-    <van-dialog
+    <van-dialog teleport="body"
       v-model:show="showDisableConfirm"
       title="确认禁用"
       show-cancel-button
@@ -229,29 +134,13 @@ const showDisableConfirm = ref(false);
 const categories = ref<CategoryData[]>([])
 const listLoading = ref(true)
 
-// 分离系统分类和家庭分类
-const systemCategories = computed(() => 
-  categories.value.filter(cat => cat.isSystem)
-);
-
-const customCategories = computed(() => 
-  categories.value.filter(cat => !cat.isSystem)
-);
-
-const categoryCount = computed(() => categories.value.length);
-
-const formatDate = (date: string) => {
-  const now = dayjs();
-  const target = dayjs(date);
-  
-  if (now.isSame(target, 'day')) {
-    return '今天';
-  } else if (now.isSame(target, 'year')) {
-    return target.format('MM月DD日');
-  } else {
-    return target.format('YYYY年MM月');
-  }
-};
+const term = ref('')
+const options = ref<CategoryData | null>(null)
+const matches = computed(() => categories.value.filter(c => c.name.toLowerCase().includes(term.value.trim().toLowerCase())))
+const groups = computed(() => [
+  { name: '家庭自定义', items: matches.value.filter(c => !c.isSystem) },
+  { name: '系统固定分类', items: matches.value.filter(c => c.isSystem) }
+])
 
 const fetchCategories = async () => {
   listLoading.value = true
@@ -302,7 +191,7 @@ const handleCancel = () => {
 const handleCategoryClick = (category: CategoryData) => {
   router.push({
     path: '/expenses',
-    query: { category: category.id }
+    query: { source:'analysis', bucket:category.id }
   });
 };
 
@@ -347,18 +236,18 @@ onMounted(() => {
 
 .category-item :deep(.van-swipe-cell__right) {
   @apply h-full;
-  width: 130px;
+  width: auto;
 }
 
 :deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
+  background: var(--forest);
   border: none;
   box-shadow: var(--shadow-warm);
   font-weight: 600;
 }
 
 :deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
+  background: var(--color-warm-700);
   transform: scale(0.98);
 }
 
@@ -389,13 +278,13 @@ onMounted(() => {
 }
 
 .dialog-warm :deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
+  background: var(--forest);
   border: none;
   box-shadow: var(--shadow-warm);
   font-weight: 600;
 }
 
 .dialog-warm :deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
+  background: var(--color-warm-700);
 }
 </style>

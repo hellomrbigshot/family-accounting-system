@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname "$0")/../lib/helpers.sh"
+export AGENT_BROWSER_DEFAULT_TIMEOUT=12000
+export AGENT_BROWSER_INIT_SCRIPTS="$E2E_ROOT/fixtures/voice-recorder.js"
+assistant_click() {
+  ab eval '(() => {
+    const buttons = document.querySelectorAll("[data-testid=assistant] button, [data-testid=assistant-dock] button")
+    const button = [...buttons].find(b => b.innerText.trim() === "'"$1"'")
+    if (!button || button.disabled) throw Error("button unavailable")
+    button.click()
+  })()'
+}
+ab_begin_scenario assistant
+trap 'if [[ $? != 0 ]]; then ab snapshot -i || true; ab errors || true; fi; ab_teardown' EXIT
+ab network route '**/api/voice/assistant' --body '{"text":"本月各分类花了多少？","action":"query","start":"2026-05-01","end":"2026-05-31","group":"category","regular":false}'
+ab network route '**/api/expenses?**' --body '[{"category":"a","date":"2026-05-01","amount":12.12},{"category":"a","date":"2026-05-02","amount":13.13}]'
+ab network route "**/api/categories**" --body '[{"id":"a","name":"餐饮","type":"expense","isSystem":false}]'
+ab network route '**/api/expenses/stats?**' --body '{"rows":[{"_id":"a","count":2,"cents":2525}]}'
+ab_login
+ab wait --load networkidle
+ab wait --text '家庭助手'
+ab_assert_text '最大一笔'
+ab eval '(() => {
+  const main = document.querySelector("main")
+  const dock = document.querySelector("[data-testid=assistant-dock]")
+  if (dock.querySelector("small, .prompts") || !main.querySelector(".brief .prompts")) throw Error("idle composer clutter")
+  const amount = main.querySelector(".ledger .van-cell__value span")
+  if (!amount || getComputedStyle(amount).color !== "rgb(22, 78, 67)") throw Error("ledger amount theme")
+  const box = dock.getBoundingClientRect()
+  if (box.top < main.getBoundingClientRect().bottom - 1 || box.bottom > document.querySelector(".van-tabbar").getBoundingClientRect().top + 1 || dock.scrollWidth > dock.clientWidth + 1) throw Error("dock overlap")
+  return "PASS:dock"
+})()'
+ab click '.brief .prompts button:first-child'
+ab wait --text '2 笔 · ¥25.25'
+ab_assert_text '占 100%'
+ab eval 'if(document.querySelector(".prompts")) throw Error("redundant prompts")'
+assistant_click 按天看趋势
+ab wait 500
+ab eval 'if (document.querySelectorAll(".thread article").length !== 2) throw Error("missing follow-up")'
+assistant_click 记账偏好
+ab wait --text '保存偏好'
+ab eval '(() => {const el=document.querySelector("[data-testid=assistant]"); if(el.scrollWidth>el.clientWidth+1 || el.innerText.includes("保存偏好") && [...el.querySelectorAll("button")].some(b=>b.innerText==="保存偏好" && b.disabled))throw Error("layout or identity");return "PASS:mobile"})()'
+ab errors
+assistant_click 结束
+ab network unroute '**/api/voice/assistant'
+ab network route '**/api/voice/assistant' --body '{"text":"午饭28，晚饭120","action":"add","items":[{"date":"2026-05-02","category":"餐饮","amount":28,"description":"午饭","tags":[],"isExtra":false},{"date":"2026-05-02","category":"餐饮","amount":120,"description":"晚饭","tags":[],"isExtra":false}]}'
+ab network route '**/api/expenses' --body '{"expense":{"id":"fixture-only"}}'
+ab network route '**/api/expenses/fixture-only' --body '{}'
+ab fill '[aria-label="向家庭助手提问"]' '午饭28，晚饭120'
+ab_assert_text '小额支出自动记入'
+assistant_click 发送
+ab wait --text '已记 · 05-02 餐饮 晚饭'
+ab_assert_text '已记 · 05-02 餐饮 午饭'
+assistant_click 改金额
+ab fill '[aria-label="修改金额"]' '99'
+assistant_click 保存
+ab wait --text '¥99'
+ab eval 'document.querySelector(".receipt button:last-child").click()'
+ab wait 500
+ab eval 'if(document.querySelectorAll(".receipt").length !== 1) throw Error("undo")'
+ab network unroute '**/api/voice/assistant'
+ab network route '**/api/voice/assistant' --body '{"text":"家电1200","action":"add","items":[{"date":"2026-05-02","category":"餐饮","amount":1200,"description":"家电","tags":[],"isExtra":false}]}'
+assistant_click 语音
+ab wait --text '结束发送'
+assistant_click 结束发送
+ab wait --text '大额 · 05-02'
+ab_assert_text '确认记入'
+ab eval '(() => {const el=document.querySelector("[data-testid=assistant]"); if(!el.innerText.includes("保存偏好"))throw Error("no preferences");return "PASS:preferences"})()'
+
+# 模拟错误解析、创建响应丢失、跨标签登录变化和离开首页。创建接口仍由上方路由拦截。
+ab network unroute '**/api/voice/assistant'
+ab network route '**/api/voice/assistant' --body '{"text":"午饭2元","action":"add","items":[{"date":"2026-05-02","category":"餐饮","amount":2,"description":"午饭","tags":[],"isExtra":false}]}'
+ab eval '(() => {
+  const {open,send} = XMLHttpRequest.prototype
+  window.attempts = []
+  XMLHttpRequest.prototype.open = function(method,url,...args) {
+    this.createExpense = method === "POST" && url.endsWith("/expenses")
+    this.parseAssistant = url.endsWith("/voice/assistant")
+    return open.call(this,method,url,...args)
+  }
+  XMLHttpRequest.prototype.send = function(body) {
+    if (this.createExpense) {
+      attempts.push(JSON.parse(body).clientRequestId)
+      if (attempts.length === 1) return this.dispatchEvent(new Event("error"))
+    }
+    if (this.parseAssistant && window.pauseParse) {
+      window.resumeParse = () => send.call(this,body)
+      const abort = this.abort.bind(this)
+      this.abort = () => { window.parseCancelled = true; abort() }
+      return
+    }
+    return send.call(this,body)
+  }
+})()'
+review_send() {
+  ab fill '[aria-label="向家庭助手提问"]' "$1"
+  assistant_click 发送
+}
+review_send '2个人吃饭'
+ab wait --text '请核对 · 05-02'
+ab eval 'if(attempts.length) throw Error("quantity auto-saved")'
+review_send '午饭2元'
+ab wait --text '未确认成功'
+ab eval 'Array.from(document.querySelectorAll(".receipt")).find(r=>r.innerText.includes("未确认成功")).querySelector(".confirm").click()'
+ab wait --fn 'window.attempts.length === 2 && !document.body.innerText.includes("未确认成功")'
+ab eval 'if(!attempts[0] || attempts[0] !== attempts[1]) throw Error("retry key changed")'
+ab eval 'window.pauseParse=true'
+review_send '午饭2元'
+ab wait --fn '!!window.resumeParse'
+ab eval 'document.querySelectorAll(".van-tabbar-item")[4].click()'
+ab wait --fn 'window.parseCancelled === true && location.pathname === "/more"'
+ab eval 'if(attempts.length !== 2) throw Error("wrote after leaving"); window.resumeParse=null'
+ab eval 'document.querySelector(".van-tabbar-item").click()'
+ab wait --text '家庭助手'
+ab wait --load networkidle
+review_send '午饭2元'
+ab wait --fn '!!window.resumeParse'
+ab eval 'Object.defineProperty(document,"cookie",{configurable:true,get:()=>"access_token=other-session"}); resumeParse()'
+ab wait --fn '!document.querySelector("[aria-label=向家庭助手提问]").disabled'
+ab eval 'delete document.cookie; if(attempts.length !== 2) throw Error("changed session wrote expense")'

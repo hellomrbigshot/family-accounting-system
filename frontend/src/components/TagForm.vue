@@ -1,5 +1,6 @@
 <template>
   <van-popup
+    class="manager-editor"
     :show="show"
     @update:show="handleShowUpdate"
     position="bottom"
@@ -8,13 +9,13 @@
     teleport="body"
   >
     <div class="flex flex-col h-full">
-      <div class="flex items-center justify-between p-6 border-b border-warm-200 bg-gradient-warm-subtle">
+      <div class="flex items-center justify-between px-5 py-4">
         <span class="text-xl font-display font-bold text-gray-900">{{ props.tag ? '编辑标签' : '新建标签' }}</span>
-        <van-icon name="cross" size="22" class="text-gray-600 hover:text-warm-600 cursor-pointer transition-colors" @click="handleCancel" />
+        <button type="button" aria-label="关闭编辑" class="w-10 h-10" @click="handleCancel"><van-icon name="cross" size="20" /></button>
       </div>
 
       <div class="flex-1 overflow-y-auto bg-white">
-        <van-form @submit="handleSubmit" class="flex flex-col h-full p-6">
+        <van-form @submit="handleSubmit" class="flex flex-col min-h-full p-4">
           <van-cell-group inset class="mb-4">
             <van-field
               v-model="form.name"
@@ -29,7 +30,7 @@
           <van-cell-group inset class="mb-4">
             <van-field name="type" label="类型" class="tag-field">
               <template #input>
-                <van-radio-group v-model="form.type" direction="horizontal">
+                <van-radio-group checked-color="var(--forest)" v-model="form.type" direction="horizontal">
                   <van-radio name="normal">普通</van-radio>
                   <van-radio name="temporary">限时</van-radio>
                 </van-radio-group>
@@ -60,21 +61,24 @@
                 <template #input>
                   <div class="flex items-center justify-between w-full">
                     <span class="text-sm text-gray-500">有效期内新增支出默认带上</span>
-                    <van-switch v-model="form.autoApply" size="20" active-color="#f97316" />
+                    <van-switch v-model="form.autoApply" size="20" active-color="var(--forest)" />
                   </div>
                 </template>
               </van-field>
             </template>
           </van-cell-group>
 
-          <van-cell-group inset class="mt-4 flex-1 flex flex-col">
-            <van-cell title="颜色" class="font-semibold" />
-            <div class="flex-1 min-h-0 overflow-y-auto">
+          <van-cell-group inset class="flex-1 flex flex-col">
+            <van-cell title="颜色" class="font-semibold">
+              <span v-if="form.color" class="inline-block w-5 h-5 rounded-full" :style="{backgroundColor:form.color}"/>
+            </van-cell>
+            <div class="flex-1 min-h-0">
               <div class="choice-grid color-choice-grid">
                 <button
                   v-for="color in colorOptions"
                   :key="color"
                   type="button"
+                  :aria-label="color" :aria-pressed="form.color === color"
                   @click="form.color = color"
                   class="choice-button color-choice"
                   :class="{
@@ -91,9 +95,9 @@
             </div>
           </van-cell-group>
 
-          <div class="flex justify-end space-x-3 pt-6">
+          <div class="manager-footer">
             <van-button
-              type="default"
+              type="default" native-type="button"
               @click="handleCancel"
               class="!px-6 min-w-[100px] rounded-lg"
             >
@@ -152,7 +156,7 @@ const form = reactive<{
   autoApply: boolean;
 }>({
   name: '',
-  color: '#F97316', // 默认使用温暖橙色
+  color: '#164E43',
   type: 'normal',
   startDate: dayjs().format('YYYY-MM-DD'),
   endDate: dayjs().format('YYYY-MM-DD'),
@@ -162,7 +166,7 @@ const form = reactive<{
 // 重置表单数据
 const resetForm = () => {
   form.name = '';
-  form.color = '#F97316'; // 默认使用温暖橙色
+  form.color = '#164E43';
   form.type = 'normal';
   form.startDate = dayjs().format('YYYY-MM-DD');
   form.endDate = dayjs().format('YYYY-MM-DD');
@@ -216,6 +220,7 @@ const handleDateConfirm = ({ selectedValues }: { selectedValues: string[] }) => 
 // 常用颜色列表 - 与温暖主题搭配
 const colorOptions = [
   // 温暖色系
+  '#164E43', // 森林绿
   '#F97316', // 温暖橙
   '#EA580C', // 深橙
   '#FB923C', // 浅橙
@@ -304,7 +309,7 @@ const handleSubmit = async () => {
 };
 
 // 监听编辑状态
-watch(() => props.tag, (newTag) => {
+watch(() => props.show ? props.tag : undefined, (newTag) => {
   if (newTag) {
     form.name = newTag.name;
     form.color = newTag.color || '';
@@ -338,7 +343,7 @@ watch(() => props.tag, (newTag) => {
 .tag-field :deep(.van-field:focus-within) {
   background: white;
   border-color: var(--color-warm-400);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+  box-shadow: 0 0 0 3px rgba(22, 78, 67, 0.1);
 }
 
 .tag-field :deep(.van-field__control) {
@@ -370,45 +375,25 @@ watch(() => props.tag, (newTag) => {
 
 .choice-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+  box-shadow: 0 0 0 3px rgba(22, 78, 67, 0.2);
 }
 
 .color-choice {
-  box-shadow: 0 4px 10px rgba(124, 45, 18, 0.08);
+  box-shadow: 0 4px 10px rgba(17, 62, 53, 0.08);
 }
 
 .color-choice:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(124, 45, 18, 0.14);
+  box-shadow: 0 8px 18px rgba(17, 62, 53, 0.14);
 }
 
 .color-choice.is-selected {
   border-color: white;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.36), 0 10px 18px rgba(124, 45, 18, 0.14);
+  box-shadow: 0 0 0 3px rgba(22, 78, 67, 0.36), 0 10px 18px rgba(17, 62, 53, 0.14);
 }
 
 :deep(.van-popup__content) {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-:deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
-  border: none;
-  box-shadow: var(--shadow-warm);
-  font-weight: 600;
-}
-
-:deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
-}
-
-:deep(.van-button--default) {
-  border-color: var(--color-warm-300);
-  color: var(--color-warm-700);
-}
-
-:deep(.van-button--default:active) {
-  background: var(--color-warm-50);
-  border-color: var(--color-warm-400);
-}
 </style>

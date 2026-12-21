@@ -1,113 +1,47 @@
 <template>
   <div>
-    <div class="mx-auto px-4 pb-6 pt-2">
+    <div class="ledger-page mx-auto px-4 pb-6 pt-2">
       <!-- 欢迎区域 -->
       <div class="mb-4">
         <PageHeader title="支出记录" :description="`今天是 ${currentDate}`" />
       </div>
 
-      <!-- 搜索框和筛选器 -->
-      <div class="flex items-center space-x-2 mb-4">
-        <van-search
-          v-model="searchQuery"
-          placeholder="搜索支出记录（支持搜索'额外支出'）"
-          shape="round"
-          background="transparent"
-          class="custom-search !px-0 flex-1"
-        />
-        <van-button
-          size="small"
-          type="primary"
-          @click="showFilterManager = true"
-          class="rounded-lg"
-        >
-          筛选器
-        </van-button>
+      <LedgerQuestion :previous="selection" placeholder="查账，例如上月的餐饮" @query="applyQuery" />
+      <div v-if="selection" class="selection">
+        <span>{{ selection.start }}{{ selection.start === selection.end ? '' : ' 至 ' + selection.end }} · {{ selection.category || '全部分类' }}
+          {{ tagName ? ' · ' + tagName : '' }} {{ selection.keyword }} {{ selection.regular ? '仅日常' : '' }}</span>
+        <button @click="resetQuery">清除</button>
       </div>
-
-      <!-- 当前筛选器显示 -->
-      <div v-if="currentFilter" class="mb-4 p-3 bg-warm-50 border border-warm-200 rounded-xl">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-2">
-            <van-icon name="filter-o" class="text-warm-600" size="18" />
-            <span class="text-sm font-semibold text-warm-900">{{ currentFilter.name }}</span>
+      <details ref="filters" class="filters">
+        <summary>
+          <span><van-icon name="filter-o"/> {{ currentFilter?.name || '筛选' }}</span>
+          <span v-if="searchQuery">“{{ searchQuery }}”</span>
+          <span v-else-if="!currentFilter && !selection">{{ query.startDate }} 至 {{ query.endDate }}</span>
+          <van-icon name="arrow-down"/>
+        </summary>
+        <div class="search-line">
+          <input v-model="searchQuery" type="search" placeholder="找备注、分类、标签或金额" aria-label="搜索历史流水" />
+          <button @click="showFilterManager = true">筛选器</button>
+        </div>
+        <button v-if="currentFilter" @click="clearCurrentFilter">清除已选筛选器</button>
+        <template v-else>
+          <div class="periods">
+            <button v-for="option in shortcuts" :key="option.label"
+              :aria-pressed="query.startDate === option.start && query.endDate === option.end"
+              @click="setPeriod(option)">{{ option.label }}</button>
           </div>
-          <van-button
-            size="mini"
-            type="default"
-            @click="clearCurrentFilter"
-            class="rounded-lg"
-          >
-            清除
-          </van-button>
-        </div>
-      </div>
-
-
-
-      <!-- 搜索帮助提示 -->
-      <div v-if="searchQuery && !filteredExpenses.length" class="mb-4 p-3 bg-blue-50 rounded-lg">
-        <div class="flex items-start">
-          <van-icon name="info-o" class="text-blue-500 mt-0.5 mr-2 flex-shrink-0" />
-          <div class="text-sm text-blue-700">
-            <p class="font-medium mb-1">没找到记录，换个词试试：</p>
-            <ul class="text-xs space-y-1">
-              <li>• 额外支出可搜"额外"或"extra"</li>
-              <li>• 也支持分类、备注、金额和标签</li>
-              <li>• 有筛选条件时，可以先放宽范围</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <!-- 搜索区域 -->
-      <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-warm p-4 pt-2 mb-6" :class="{ 'opacity-50': currentFilter }">
-        <div v-if="currentFilter" class="mb-3 p-3 bg-warm-100 rounded-xl border border-warm-300">
-          <div class="flex items-center space-x-2">
-            <van-icon name="info-o" class="text-warm-600" size="18" />
-            <span class="text-sm text-warm-800 font-medium">当前使用筛选器，日期选择将被忽略</span>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-4">
-          <van-field
-            v-model="query.startDate"
-            readonly
-            :is-link="!currentFilter"
-            placeholder="开始日期"
-            class="custom-field"
-            :class="{ 'opacity-60': currentFilter }"
-            @click="!currentFilter && (showStartDatePicker = true)"
-          />
-          <van-field
-            v-model="query.endDate"
-            readonly
-            :is-link="!currentFilter"
-            placeholder="结束日期"
-            class="custom-field"
-            :class="{ 'opacity-60': currentFilter }"
-            @click="!currentFilter && (showEndDatePicker = true)"
-          />
-        </div>
-
-        <div class="mt-4">
-          <van-button 
-            size="small" 
-            type="primary" 
-            class="w-full rounded-lg" 
-            :disabled="!!currentFilter"
-            @click="handleDateQuery"
-          >
-            {{ currentFilter ? '查询（已禁用）' : '查询' }}
-          </van-button>
-        </div>
-      </div>
+          <DateRangeBar :start="currentStartDate.join('-')" :end="currentEndDate.join('-')"
+            @start="showStartDatePicker=true" @end="showEndDatePicker=true" @apply="handleDateQuery"/>
+        </template>
+      </details>
+      <p v-if="dailyInsight" class="daily">✦ {{ dailyInsight }}</p>
 
       <!-- 支出列表 -->
-      <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-warm p-4">
+      <div class="bg-white rounded-2xl shadow-warm p-4 history-list">
         <div class="flex justify-between items-center mb-4">
-          <div class="flex items-center space-x-3">
-            <h2 class="text-xl font-display font-bold text-gray-900">支出记录</h2>
-            <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold bg-gradient-to-r from-red-500 to-red-600 text-white shadow-md">
+          <div class="flex items-center flex-wrap gap-2">
+            <h2 class="text-xl font-display font-bold text-gray-900">明细</h2>
+            <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold ledger-total text-white">
               总计: {{ formatAmount(totalAmount) }} · {{ expenseCount }} 笔
             </span>
           </div>
@@ -126,6 +60,10 @@
           @load-more="handleLoadMore"
           @edit="handleEdit"
         />
+        <div v-if="!expenseStore.expensesListLoading && !expenseCount && !currentFilter && !searchQuery" class="empty-actions">
+          <button @click="setPeriod(shortcuts[3])">查看今年</button>
+          <button @click="showForm=true">记一笔</button>
+        </div>
       </div>
 
       <!-- 新增支出表单弹窗 -->
@@ -151,9 +89,9 @@
       />
 
       <!-- 日期选择器 -->
-      <van-popup v-model:show="showStartDatePicker" position="bottom" round>
+      <van-popup teleport="body" v-model:show="showStartDatePicker" position="bottom" round>
         <van-date-picker
-          v-model="currentStartDate"
+          :model-value="currentStartDate"
           title="选择开始日期"
           :min-date="minDate"
           :max-date="maxDate"
@@ -162,9 +100,9 @@
         />
       </van-popup>
 
-      <van-popup v-model:show="showEndDatePicker" position="bottom" round>
+      <van-popup teleport="body" v-model:show="showEndDatePicker" position="bottom" round>
         <van-date-picker
-          v-model="currentEndDate"
+          :model-value="currentEndDate"
           title="选择结束日期"
           :min-date="minDate"
           :max-date="maxDate"
@@ -177,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import DateRangeBar from '@/components/DateRangeBar.vue'
 import { useExpenseStore } from '@/stores/expense';
 import { useCategoryStore } from '@/stores/category';
 import { useTagStore } from '@/stores/tag';
@@ -185,8 +124,10 @@ import ExpenseList from '@/components/ExpenseList.vue';
 import ExpenseForm from '@/components/ExpenseForm.vue';
 import FilterManager from '@/components/FilterManager.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import LedgerQuestion from '@/components/LedgerQuestion.vue'
+import { categoryId, type Query } from '@/api/insights'
 import type { ExpenseQuery } from '@/api/expense';
-import type { FilterData } from '@/api/filter';
+
 import dayjs from '@/utils/dayjs';
 import { formatAmount } from '@/utils/format';
 const route = useRoute();
@@ -199,6 +140,20 @@ const showEditForm = ref(false);
 const editData = ref<any>(null);
 const showStartDatePicker = ref(false);
 const showEndDatePicker = ref(false);
+const filters = ref<HTMLDetailsElement>()
+const dateText = (d: dayjs.Dayjs) => d.format('YYYY-MM-DD')
+const now = dayjs()
+const shortcuts = [
+  { label:'近七天', start:dateText(now.subtract(6,'day')), end:dateText(now) },
+  { label:'本月', start:dateText(now.startOf('month')), end:dateText(now) },
+  { label:'上月', start:dateText(now.subtract(1,'month').startOf('month')), end:dateText(now.subtract(1,'month').endOf('month')) },
+  { label:'今年', start:dateText(now.startOf('year')), end:dateText(now) }
+]
+function setPeriod(range: {start:string;end:string}) {
+  currentStartDate.value = range.start.split('-')
+  currentEndDate.value = range.end.split('-')
+  handleDateQuery()
+}
 const searchQuery = ref('');
 const showFilterManager = ref(false);
 
@@ -212,6 +167,41 @@ const query = reactive<ExpenseQuery>({
   endDate: undefined,
 });
 
+const selection = ref<Query>()
+const selectedCategory = ref<string>()
+const selectedTag = ref<string>()
+const tagName = computed(() => tagStore.tags.find(t => t.id === selectedTag.value)?.name)
+const dailyInsight = computed(() => {
+  if (!query.startDate || query.startDate !== query.endDate || !expenseCount.value || expenseStore.expensesListLoading) return ''
+  if (currentFilter.value) return ''
+  const average = '平均每笔 ' + formatAmount(totalAmount.value / expenseCount.value)
+  if (listHasMore.value || !filteredExpenses.value.length) return average
+  const peak = filteredExpenses.value.reduce((a,b) => a.amount >= b.amount ? a : b)
+  const name = categoryStore.allCategoriesForMapping.find(c => c.id === peak.category)?.name
+  return average + ' · 最大一笔 ' + (name || '') + ' ' + formatAmount(peak.amount)
+})
+function applyQuery(q: Query) {
+  const id = categoryId(q)
+  if (filters.value) filters.value.open = false
+  filterStore.clearCurrentFilter()
+  searchQuery.value = ''
+  selection.value = q
+  selectedTag.value = undefined
+  selectedCategory.value = id
+  query.startDate = q.start
+  query.endDate = q.end
+  currentStartDate.value = q.start.split('-')
+  currentEndDate.value = q.end.split('-')
+  fetchExpenses()
+}
+function resetQuery() {
+  selectedTag.value = undefined
+  selectedCategory.value = undefined
+  selection.value = undefined
+  searchQuery.value = ''
+  setDefaultDateRange()
+  fetchExpenses()
+}
 const minDate = dayjs('2020-01-01').toDate();
 const maxDate = dayjs().toDate();
 
@@ -235,33 +225,28 @@ const setDefaultDateRange = () => {
   query.startDate = start.format('YYYY-MM-DD');
   query.endDate = end.format('YYYY-MM-DD');
   
-  // 更新日期选择器的当前值
-  currentStartDate.value = [
-    start.year().toString(),
-    (start.month() + 1).toString(),
-    start.date().toString()
-  ];
-  
-  currentEndDate.value = [
-    end.year().toString(),
-    (end.month() + 1).toString(),
-    end.date().toString()
-  ];
-};
+  currentStartDate.value = query.startDate.split('-')
+  currentEndDate.value = query.endDate.split('-')
+}
 
 const onStartDateConfirm = ({ selectedValues }: { selectedValues: string[] }) => {
-  const [year, month, day] = selectedValues;
-  query.startDate = dayjs(`${year}-${month}-${day}`).format('YYYY-MM-DD');
-  showStartDatePicker.value = false;
-};
-
+  currentStartDate.value = [...selectedValues]
+  showStartDatePicker.value = false
+}
 const onEndDateConfirm = ({ selectedValues }: { selectedValues: string[] }) => {
-  const [year, month, day] = selectedValues;
-  query.endDate = dayjs(`${year}-${month}-${day}`).format('YYYY-MM-DD');
-  showEndDatePicker.value = false;
-};
-
+  currentEndDate.value = [...selectedValues]
+  showEndDatePicker.value = false
+}
 const handleDateQuery = () => {
+  const start = currentStartDate.value.join('-')
+  const end = currentEndDate.value.join('-')
+  if (start > end) return void showToast('开始日期不能晚于结束日期')
+  query.startDate = start
+  query.endDate = end
+  if (filters.value) filters.value.open = false
+  if (selection.value && query.startDate && query.endDate) {
+    selection.value = { ...selection.value, start: query.startDate, end: query.endDate }
+  }
   fetchExpenses()
 }
 
@@ -280,46 +265,16 @@ const handleEdit = (expense: any) => {
   showEditForm.value = true;
 };
 
-const expenses = computed(() => expenseStore.expenses);
-
-const filteredExpenses = computed(() => {
-  // 如果有搜索查询，应用本地搜索（用于快速搜索提示）
-  if (!searchQuery.value) return expenses.value;
-  
-  const query = searchQuery.value.toLowerCase();
-  return expenses.value.filter(expense => {
-    const category = categoryStore.allCategoriesForMapping.find(c => c.id === expense.category);
-    
-    // 检查标签匹配
-    const matchedTags = expense.tags?.some(tagId => {
-      const tag = tagStore.tags.find(t => t.id === tagId);
-      return tag?.name.toLowerCase().includes(query);
-    }) || false;
-    
-    // 检查额外支出关键词匹配
-    const extraKeywords = ['额外支出', '额外', 'extra'];
-    const isExtraMatch = extraKeywords.some(keyword => 
-      query.includes(keyword.toLowerCase())
-    );
-    
-    // 如果搜索额外支出关键词，只返回额外支出记录
-    if (isExtraMatch) {
-      return expense.isExtra;
-    }
-    
-    return (
-      expense.description.toLowerCase().includes(query) ||
-      (category?.name || '').toLowerCase().includes(query) ||
-      expense.amount.toString().includes(query) ||
-      matchedTags
-    );
-  });
-});
+const filteredExpenses = computed(() => expenseStore.expenses)
 
 const buildExpenseQuery = (): ExpenseQuery => {
   let expenseQuery: ExpenseQuery = {
     startDate: query.startDate,
-    endDate: query.endDate
+    endDate: query.endDate ? query.endDate + 'T23:59:59.999Z' : undefined,
+    category: selectedCategory.value,
+    tags: selectedTag.value ? [selectedTag.value] : undefined,
+    keyword: selection.value?.keyword || undefined,
+    isExtra: selection.value?.regular ? false : undefined
   };
 
   if (!currentFilter.value) {
@@ -395,20 +350,16 @@ const buildExpenseQuery = (): ExpenseQuery => {
 
 const fetchExpenses = async (options?: { append?: boolean }) => {
   try {
-    const searching = !!searchQuery.value.trim()
-    await expenseStore.fetchExpenses(buildExpenseQuery(), {
-      ...options,
-      // 搜索需覆盖当前筛选下的全部记录，再做客户端过滤（分类名/标签名等）
-      unpaged: searching || undefined,
-      append: searching ? false : options?.append
-    })
+    await expenseStore.fetchExpenses({
+      ...buildExpenseQuery(),
+      search: searchQuery.value.trim() || undefined
+    }, options)
   } catch (error) {
     console.error('Failed to fetch expenses:', error)
   }
 }
 
 const handleLoadMore = () => {
-  if (searchQuery.value.trim()) return
   fetchExpenses({ append: true })
 }
 
@@ -454,6 +405,19 @@ onMounted(async () => {
     setDefaultDateRange()
   }
   
+  if (['analysis','calendar','tag'].includes(String(route.query.source))) {
+    selectedTag.value = typeof route.query.tag === 'string' ? route.query.tag : undefined
+    filterStore.clearCurrentFilter()
+    const bucket = typeof route.query.bucket === 'string' ? route.query.bucket : undefined
+    if (!categoryStore.allCategoriesForMapping.length) await categoryStore.fetchAllCategoriesForMapping()
+    selectedCategory.value = bucket
+    selection.value = {
+      start:query.startDate!, end:query.endDate!, group:'category',
+      category:bucket ? categoryStore.allCategoriesForMapping.find(c => c.id === bucket)?.name || '未分类' : '',
+      keyword:typeof route.query.keyword === 'string' ? route.query.keyword : '',
+      regular:route.query.regular === '1'
+    }
+  }
   // 处理路由查询参数，设置搜索框内容
   if (route.query.category) {
     const categoryId = route.query.category as string;
@@ -496,24 +460,9 @@ const handleRefresh = async () => {
   await fetchExpenses();
 };
 
-const listHasMore = computed(() => {
-  if (searchQuery.value.trim()) return false
-  return expenseStore.expensesPagination.hasMore
-})
-
-const totalAmount = computed(() => {
-  if (!searchQuery.value.trim()) {
-    return expenseStore.expensesSummary.totalAmount
-  }
-  return filteredExpenses.value.reduce((total, expense) => total + expense.amount, 0)
-})
-
-const expenseCount = computed(() => {
-  if (!searchQuery.value.trim()) {
-    return expenseStore.expensesSummary.count
-  }
-  return filteredExpenses.value.length
-})
+const listHasMore = computed(() => expenseStore.expensesPagination.hasMore)
+const totalAmount = computed(() => expenseStore.expensesSummary.totalAmount)
+const expenseCount = computed(() => expenseStore.expensesSummary.count)
 
 // 当前筛选器
 const currentFilter = computed(() => filterStore.currentFilter);
@@ -527,7 +476,7 @@ const expenseEmptyText = computed(() => {
     return '当前筛选暂无结果，调整条件试试。';
   }
 
-  return '这段时间还没有支出，换个日期试试。';
+  return '这段时间暂无支出';
 });
 
 // 清除当前筛选器
@@ -538,7 +487,10 @@ const clearCurrentFilter = () => {
 };
 
 // 处理筛选器应用
-const handleFilterApplied = (filter: FilterData) => {
+const handleFilterApplied = () => {
+  selectedTag.value = undefined
+  selectedCategory.value = undefined
+  selection.value = undefined
   // 根据筛选器条件重新获取支出数据
   fetchExpenses();
 };
@@ -551,64 +503,25 @@ const handleFilterCleared = () => {
 </script>
 
 <style scoped>
-.custom-search :deep(.van-search__content) {
-  background-color: #ffffff !important;
-  border-radius: 12px !important;
-  padding: 8px 14px !important;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--color-warm-200);
-  min-height: 40px !important;
-  transition: all 0.2s ease;
-}
+.history-list :deep(.expense-date){display:none}
+.filters,.selection,.daily {background:#fff;border-radius:17px;padding:13px 15px;margin-bottom:14px;font-size:13px;color:#315c50}
+.empty-actions {display:flex;justify-content:center;gap:10px}
+.empty-actions button {padding:10px 15px;border-radius:20px;background:var(--mint);color:var(--forest);font-size:14px}
+.filters summary {cursor:pointer}
+.selection {display:flex;justify-content:space-between;gap:8px;background:var(--mint);overflow-wrap:anywhere}
+.selection button {flex:none}
+.ledger-total {background:var(--forest)}
+.daily {background:#163f38;color:white}
 
-.custom-search :deep(.van-search__content:focus-within) {
-  border-color: var(--color-warm-400);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
-}
-
-.custom-search :deep(.van-field__control) {
-  font-size: 14px !important;
-  min-height: 24px !important;
-  line-height: 24px !important;
-  font-family: var(--font-body);
-}
-
-.custom-search :deep(.van-search) {
-  padding: 0 !important;
-  background: transparent !important;
-  height: 40px !important;
-}
-
-.custom-field :deep(.van-field) {
-  background: var(--color-warm-50);
-  border-radius: 0.75rem;
-  border: 1px solid var(--color-warm-200);
-  transition: all 0.2s ease;
-}
-
-.custom-field :deep(.van-field:focus-within) {
-  background: white;
-  border-color: var(--color-warm-400);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
-}
-
-.custom-field :deep(.van-field__control) {
-  font-size: 14px !important;
-  color: #1e293b !important;
-  font-family: var(--font-body);
-}
-
-.custom-field :deep(.van-field__placeholder) {
-  color: #94a3b8 !important;
-}
-
-:deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
-  border: none;
-  box-shadow: var(--shadow-warm);
-}
-
-:deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
-}
-</style> 
+summary,.search-line,.periods {display:flex;align-items:center;justify-content:space-between;gap:6px}
+summary::-webkit-details-marker {display:none}
+summary span:nth-child(2) {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+summary span:first-child {flex:none;max-width:85%;overflow-wrap:anywhere}
+.filters[open] summary>i {transform:rotate(180deg)}
+.search-line {margin:12px 0}
+.search-line input {flex:1;min-width:0;padding:9px 10px;font-size:14px;background:var(--canvas);border-radius:12px}
+.search-line button,.periods button {min-height:38px;padding:0 7px}
+.periods {margin-bottom:9px}
+.periods button {flex:1;border-radius:12px}
+.periods [aria-pressed=true] {background:var(--mint);font-weight:600}
+</style>

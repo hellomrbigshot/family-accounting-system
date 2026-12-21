@@ -86,7 +86,6 @@
 </template>
 
 <script setup lang="ts">
-import { useReportStore } from '@/stores/report';
 import { useCategoryStore } from '@/stores/category';
 import { useTagStore } from '@/stores/tag';
 import { formatAmount } from '@/utils/format';
@@ -108,7 +107,6 @@ const props = withDefaults(defineProps<Props>(), {
   loading: false
 });
 
-const reportStore = useReportStore();
 const categoryStore = useCategoryStore();
 const tagStore = useTagStore();
 

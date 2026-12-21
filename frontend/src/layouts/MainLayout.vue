@@ -1,7 +1,8 @@
 <template>
-  <div class="h-[100dvh] overflow-hidden bg-gradient-warm-subtle flex flex-col">
+  <div class="h-[100dvh] overflow-hidden bg-primary-50 flex flex-col">
+    <div id="home-composer" class="flex-shrink-0"></div>
     <!-- 中间内容区域 -->
-    <main ref="mainScrollEl" class="flex-1 min-h-0 overflow-y-auto">
+    <main ref="mainScrollEl" class="order-first flex-1 min-h-0 overflow-y-auto">
       <div class="container mx-auto pt-2 pb-2">
         <router-view v-slot="{ Component }">
           <transition name="page" mode="out-in">
@@ -17,7 +18,7 @@
       :fixed="false"
       safe-area-inset-bottom
       :border="false"
-      class="md:hidden bg-transparent flex-shrink-0"
+      class="bg-transparent flex-shrink-0"
       @change="handleTabChange"
     >
       <van-tabbar-item
@@ -54,6 +55,7 @@ const navItems = [
   { name: '首页', path: '/', icon: 'home-o' },
   { name: '支出', path: '/expenses', icon: 'balance-o' },
   { name: '日历', path: '/calendar', icon: 'calendar-o' },
+  { name: '分析', path: '/reports', icon: 'chart-trending-o' },
   { name: '更多', path: '/more', icon: 'more-o' }
 ]
 
@@ -70,7 +72,7 @@ watch(() => route.path, (newPath) => {
   }
 
   // 从“更多”进入的页面，保持底部高亮为“更多”
-  if (newPath === '/reports' || newPath === '/categories') {
+  if (newPath === '/categories') {
     const moreIndex = navItems.findIndex(item => item.path === '/more')
     active.value = moreIndex === -1 ? 0 : moreIndex
     return
@@ -125,7 +127,7 @@ const handleTabChange = (index: number) => {
 
 :deep(.van-tabbar-item--active) {
   background: transparent;
-  @apply text-warm-600;
+  color: var(--forest);
 }
 
 :deep(.van-tabbar-item::before),
@@ -140,5 +142,19 @@ const handleTabChange = (index: number) => {
 
 :deep(.van-tabbar-item--active .van-tabbar-item__icon) {
   transform: scale(1.1);
+}
+@media (min-width: 768px) {
+  :deep(.van-tabbar) {
+    order:-10000;
+    width:min(100%, 720px);
+    margin:12px auto 0;
+    padding:4px;
+    height:58px;
+    background:#fff;
+    border-radius:22px;
+  }
+  :deep(.van-tabbar-item) {flex-direction:row;gap:8px;font-size:15px;border-radius:18px}
+  :deep(.van-tabbar-item__icon) {margin-bottom:0}
+  :deep(.van-tabbar-item--active) {background:var(--mint);font-weight:600}
 }
 </style>

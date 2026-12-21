@@ -1,18 +1,7 @@
 <template>
-  <van-floating-bubble
-    class="home-floating-action home-floating-action--voice"
-    :class="{
-      'home-floating-action--recording': isRecording,
-      'home-floating-action--processing': processing,
-    }"
-    axis="xy"
-    magnetic="x"
-    :gap="{ x: 24, y: 132 }"
-    teleport="body"
-    :icon="bubbleIcon"
-    @click="handleClick"
-  />
-
+  <button type="button" data-testid="voice-form" :disabled="processing" @click="handleClick">
+    <van-icon name="audio" /> 语音填表
+  </button>
   <VoiceRecordingOverlay
     :show="isRecording || processing"
     :is-recording="isRecording"
@@ -32,21 +21,10 @@ const emit = defineEmits<{
 
 const {
   isRecording,
-  isSupported,
   processing,
   startRecording,
   finishRecording,
 } = useVoiceExpenseRecording();
-
-const bubbleIcon = computed(() => {
-  if (processing.value) {
-    return 'loading';
-  }
-  if (isRecording.value) {
-    return 'stop-circle-o';
-  }
-  return 'audio';
-});
 
 const handleClick = async () => {
   if (processing.value) {

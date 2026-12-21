@@ -59,6 +59,12 @@ ab_logout() {
   ab wait --load networkidle
   ab eval '(() => { const btn = [...document.querySelectorAll("button")].find(b => b.textContent.includes("退出登录")); btn?.click() })()'
   ab wait 1500
+  ab eval '(() => {
+    for (const selector of [".logout", ".van-dialog__confirm"]) {
+      if (getComputedStyle(document.querySelector(selector)).color !== "rgb(22, 78, 67)") throw Error("logout theme: " + selector)
+    }
+    return "PASS:logout theme"
+  })()'
   ab eval '(() => { const dlg = document.querySelector("[role=dialog]"); const btn = dlg ? [...dlg.querySelectorAll("button")].find(b => b.textContent.trim() === "确认") : null; btn?.click() })()'
   ab wait 2000
   ab get url | grep -q '/login'

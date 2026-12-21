@@ -13,13 +13,18 @@ interface ReportState {
 const defaultReportData: ReportData = {
   expenses: {
     total: 0,
+    extraTotal: 0,
+    normalTotal: 0,
     byCategory: {},
+    byExtraCategory: {},
     byTag: {},
     byDate: {}
   },
   balance: 0,
   trends: {
-    expenses: {}
+    expenses: {},
+    extraExpenses: {},
+    normalExpenses: {}
   }
 };
 

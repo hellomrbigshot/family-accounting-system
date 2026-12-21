@@ -1,23 +1,12 @@
 <template>
-  <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-warm">
-    <div class="p-6">
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center space-x-3">
-          <h2 class="text-xl font-display font-bold text-gray-900">支出标签</h2>
-          <div class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-semibold bg-warm-100 text-warm-700 shadow-sm">
-            {{ tagCount }} 个标签
-          </div>
-        </div>
-        <van-button 
-          size="small" 
-          type="primary" 
-          icon="plus" 
-          @click="showTagForm = true"
-          class="rounded-lg"
-        />
+  <div class="bg-white rounded-2xl shadow-warm">
+    <div class="manager">
+      <div class="manager-head">
+        <input v-model="term" aria-label="搜索标签" type="search" :placeholder="'搜索 ' + visibleTags.length + ' 个标签'"/>
+        <button @click="editingTag=undefined; showTagForm=true">＋ 新建标签</button>
       </div>
-    </div>
-    <div class="space-y-3 px-6 pb-6">
+      <h2>支出标签 <small>{{ matches.length }}</small></h2>
+      <p v-if="term && visibleTags.length && !matches.length" class="manager-empty">没有匹配的标签</p>
       <div v-if="listLoading" class="space-y-3" aria-busy="true">
         <van-skeleton
           v-for="n in 5"
@@ -27,19 +16,16 @@
           class="rounded-xl overflow-hidden"
         />
       </div>
-      <template v-else>
+      <div v-else class="manager-grid">
       <van-swipe-cell
-        v-for="tag in visibleTags"
+        v-for="tag in matches"
         :key="tag.id"
-        class="mb-2 tag-item"
+        class="tag-item"
       >
-        <div
-          class="flex items-center justify-between p-4 bg-warm-50 rounded-xl cursor-pointer hover:bg-warm-100 transition-all duration-200 card-hover border border-warm-200"
-          @click="handleTagClick(tag)"
-        >
-          <div class="flex items-center space-x-3">
+        <div class="manager-row">
+          <button class="manager-name" @click="handleTagClick(tag)">
             <div 
-              class="w-4 h-4 rounded-full shadow-sm ring-2 ring-white" 
+              class="w-4 h-4 flex-none rounded-full"
               :style="{ backgroundColor: tag.color }" 
             />
             <div class="min-w-0">
@@ -58,7 +44,8 @@
                 <span v-if="tag.autoApply !== false"> · 自动选中</span>
               </div>
             </div>
-          </div>
+          </button>
+          <button class="manager-options" :aria-label="tag.name+'的操作'" @click="options=tag"><van-icon name="ellipsis" size="22"/></button>
         </div>
         <template #right>
           <div class="flex h-full ml-[2px]">
@@ -86,9 +73,16 @@
         <p class="text-gray-500 font-medium">暂无标签</p>
         <p class="text-sm text-gray-400 mt-2">点击右上角按钮创建标签</p>
       </div>
-      </template>
+      </div>
     </div>
 
+    <van-action-sheet teleport="body" :show="!!options" :title="options?.name" cancel-text="取消" @update:show="open => { if (!open) options=null }">
+      <div v-if="options" class="manager-sheet">
+        <button @click="handleTagClick(options)">查看支出</button>
+        <button @click="handleEdit(options); options=null">编辑</button>
+        <button @click="handleDelete(options); options=null">删除</button>
+      </div>
+    </van-action-sheet>
     <!-- 标签表单弹窗 -->
     <tag-form
       v-model:show="showTagForm"
@@ -98,7 +92,7 @@
     />
 
     <!-- 删除确认对话框 -->
-    <van-dialog
+    <van-dialog teleport="body"
       v-model:show="showDeleteConfirm"
       title="确认删除"
       show-cancel-button
@@ -129,7 +123,9 @@ const listLoading = ref(true)
 
 const visibleTags = computed(() => tagStore.tags.filter(tag => !tag.archived));
 
-const tagCount = computed(() => visibleTags.value.length);
+const term = ref('')
+const options = ref<TagData | null>(null)
+const matches = computed(() => visibleTags.value.filter(t => t.name.toLowerCase().includes(term.value.trim().toLowerCase())))
 
 const getTemporaryStatusText = (tag: TagData) => {
   const today = dayjs().startOf('day');
@@ -169,7 +165,7 @@ const handleEdit = (tag: TagData) => {
 const handleTagClick = (tag: TagData) => {
   router.push({
     path: '/expenses',
-    query: { tags: tag.id }
+    query: { source:'tag', tag:tag.id }
   });
 };
 
@@ -233,12 +229,12 @@ onMounted(() => {
 }
 
 :deep(.van-button--primary) {
-  background: linear-gradient(135deg, var(--color-warm-500) 0%, var(--color-warm-600) 100%);
+  background: var(--forest);
   border: none;
   box-shadow: var(--shadow-warm);
 }
 
 :deep(.van-button--primary:active) {
-  background: linear-gradient(135deg, var(--color-warm-600) 0%, var(--color-warm-700) 100%);
+  background: var(--color-warm-700);
 }
 </style>

@@ -1,14 +1,14 @@
 {
   "name": "family-accounting-system-frontend",
   "private": true,
-  "version": "0.0.53",
+  "version": "1.0.0",
   "type": "module",
   "packageManager": "pnpm@9.14.4",
   "scripts": {
     "dev": "vite",
-    "build": "npx vue-tsc --noEmit && npx vite build",
+    "build": "pnpm run type-check && vite build",
     "preview": "vite preview",
-    "type-check": "npx vue-tsc --noEmit",
+    "type-check": "vue-tsc --noEmit -p tsconfig.app.json",
     "version:patch": "node scripts/version.js patch",
     "version:minor": "node scripts/version.js minor",
     "version:major": "node scripts/version.js major",

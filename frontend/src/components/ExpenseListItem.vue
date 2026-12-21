@@ -9,21 +9,27 @@
       :border="!showDelete"
     >
       <template #title>
-        <div class="flex flex-col w-full">
+        <div class="expense-info flex flex-col w-full">
           <div class="flex items-center">
-            <span class="mr-2">{{ getCategoryIcon(expense.category) }}</span>
+            <span class="expense-icon mr-2" aria-hidden="true">
+              <template v-if="categoryIcon">{{ categoryIcon }}</template>
+              <template v-else>
+                <span class="fallback-box">📦</span>
+                <span class="fallback-letter">{{ getCategoryName(expense.category).slice(0, 1) }}</span>
+              </template>
+            </span>
             <span class="font-medium">{{ getCategoryName(expense.category) }}</span>
           </div>
-          <div v-if="expense.description" class="text-gray-600 text-sm mt-1 line-clamp-2">
+          <div v-if="expense.description" class="expense-note text-gray-600 text-sm mt-1 line-clamp-2">
             {{ expense.description }}
           </div>
-          <div class="flex flex-wrap gap-0.5 mt-1 w-full">
+          <div class="expense-labels flex flex-wrap gap-0.5 mt-1 w-full">
             <!-- 额外支出标签 -->
             <div
               v-if="expense.isExtra"
               class="inline-flex items-center px-1.5 py-0.5 bg-gray-100 rounded-full text-xs "
             >
-              <div class="w-2 h-2 rounded-full mr-1 flex-shrink-0 bg-orange-400"></div>
+              <div class="w-2 h-2 rounded-full mr-1 flex-shrink-0 bg-primary-400"></div>
               <span class="text-gray-700">额外支出</span>
             </div>
             <!-- 其他标签 -->
@@ -39,7 +45,7 @@
               <span class="text-gray-700">{{ tag.name }}</span>
             </div>
           </div>
-          <div class="text-gray-500 text-xs mt-1">
+          <div class="expense-date text-gray-500 text-xs mt-1">
             {{ formatDate(expense.date) }}
           </div>
         </div>
@@ -123,13 +129,9 @@ const getCategoryName = (category: string | CategoryData) => {
 }
 
 // 获取分类图标
-const getCategoryIcon = (category: string | CategoryData) => {
-  if (typeof category === 'string') {
-    const foundCategory = categoryStore.allCategoriesForMapping.find(c => c.id === category)
-    return foundCategory?.icon || '📦'
-  }
-  return category.icon || '📦'
-}
+const categoryIcon = computed(() =>
+  categoryStore.allCategoriesForMapping.find(c => c.id === props.expense.category)?.icon
+)
 
 // 格式化日期
 const formatDate = (date: string) => {
@@ -148,6 +150,7 @@ const handleDelete = () => {
 </script>
 
 <style scoped>
+.fallback-letter { display: none; }
 :deep(.van-cell) {
   @apply bg-white px-4 py-3;
   border-radius: 0.75rem;
