@@ -1,0 +1,208 @@
+e2e/scripts/assistant.sh
+  s_f72573a26ef7ab::t_a5d7c7029a84b7 146
+  s_f72573a26ef7ab::t_4d76b1e0d74579 43,45,59-110,113,142-145,147-156
+workflow/history/VERIFY-LOG.md
+  s_f72573a26ef7ab::t_f6943f81e865a9 229-231
+  s_f72573a26ef7ab::t_f7be976e3181eb 217-219
+  s_f72573a26ef7ab::t_ddb87d17aff143 220-222
+  s_35b58401a9703e::t_15789d265c0749 158-162
+  s_f72573a26ef7ab::t_3a4015cda2f6f7 223-225
+  s_35b58401a9703e::t_d066d274fb9ca7 213-216
+  s_f72573a26ef7ab::t_946df9e2ea6f28 226-228
+  s_f72573a26ef7ab::t_6ab93eadd0392d 163-212,232-234
+e2e/scripts/dialogue.sh
+  s_35b58401a9703e::t_adbe1ab4b13b68 28,48
+  s_f72573a26ef7ab::t_39d683224fbd08 1-27,29-47,49-52
+backend/src/services/ledger/details.ts
+  s_35b58401a9703e::t_b7c6dc529d9014 1-22
+backend/src/utils/queryDates.ts
+  s_1875294b0b11de::t_6d165e0263cd4d 3-4,6-14,16-17,19-53,62,64,66,68
+  s_f72573a26ef7ab::t_78d98daef8a6c1 69-72
+backend/src/services/ledger/engine.ts
+  s_35b58401a9703e::t_a138cf7a3e454b 1-2
+  s_35b58401a9703e::t_c592149adbb437 3-62,64-67,69-103,105-114,119-120
+  s_f72573a26ef7ab::t_6a8839895b6842 63,68,104,115-118
+backend/eval/fixture.cjs
+  s_35b58401a9703e::t_6a151fafb99ba0 1-6
+backend/src/routes/voice.ts
+  s_35b58401a9703e::t_b7c6dc529d9014 1,17
+backend/src/controllers/ledger.ts
+  s_35b58401a9703e::t_b7c6dc529d9014 1-20,25-62
+  s_f72573a26ef7ab::t_25654ac0e2c6c0 21-24
+backend/src/services/ledger/plan.ts
+  s_f72573a26ef7ab::t_be7c933084fe68 96,360,404-406,433-439
+  s_35b58401a9703e::t_63af6f39ffb6d6 351-352
+  s_35b58401a9703e::t_8ad89142e01e17 85
+  s_35b58401a9703e::t_09204da08e2ff1 222-229,237-242,250,300,312-317
+  s_35b58401a9703e::t_b74e967ee47489 290-292
+  s_35b58401a9703e::t_ffb2163c4cdf3c 126-138
+  s_35b58401a9703e::t_5bcaaf6e21ee20 1,366-369,373-380
+  s_35b58401a9703e::t_d43d8a499fa040 114,120-122,144-151,199,201-207,320-322,350,354-356,365,383-385,397,445,453,456
+  s_35b58401a9703e::t_9c9c14ec670609 194-195
+  s_35b58401a9703e::t_a138cf7a3e454b 2,79,152-193,196-198,200,249,267-271,306-308,325-326,329-332,370
+  s_35b58401a9703e::t_d9269f682af602 5-11,13-69,71,73-78,84,94-95,97,99-101,103,107-109,115-119,139,143,213,220,243-246,248,251,266,274-280,287,289,293-294,309-311,319,323-324,328,333-337,343,349,419-420,441,444,454-455
+  s_f72573a26ef7ab::t_8e1e7e2815b31b 3-4,12,70,72,80-83,86-93,98,102,104-106,110-113,123-125,140-142,208-212,214-219,221,230-236,247,252-265,272-273,281-286,288,295-299,301-305,318,327,338-342,344-348,353,357-359,361-364,371-372,381-382,386-396,398-403,407-418,421-432,440,442-443,446-452
+backend/eval/daily-20261222/README.md
+  s_f72573a26ef7ab::t_cc2881e1f2cc19 29-34
+  s_f72573a26ef7ab::t_182a73f92258f2 1-28
+backend/src/utils/queryLanguage.ts
+  s_35b58401a9703e::t_b74e967ee47489 24-30,36-37
+  s_f72573a26ef7ab::t_ac0c2bade485b9 1,43,45-50
+  s_1875294b0b11de::t_cfce77de851114 2-17,19-23,32-34,38,40,51
+  s_f72573a26ef7ab::t_9d3224a59fe03c 31,35,41
+backend/src/controllers/simpleAssistant.test.ts
+  s_f72573a26ef7ab::t_e1b71f6aabe624 3-6,10-70,73,76,78,85
+  s_f72573a26ef7ab::t_db71a24a379288 1,86-104,111,115,117
+  s_f72573a26ef7ab::t_8471ad0d75f83d 2,7-9,71-72,74-75,77,79-84,105-110,112-114,116
+backend/src/services/ledger/conversation.ts
+  s_35b58401a9703e::t_2d1d3242713f72 2-29
+  s_f72573a26ef7ab::t_acd4dd5772a89c 1
+workflow/history/features/assistant/SPEC.md
+  s_f72573a26ef7ab::t_f6943f81e865a9 199-209
+  s_35b58401a9703e::t_d183d01cc6d33c 159-164
+  s_35b58401a9703e::t_fb37241824f9b8 146-152
+  s_35b58401a9703e::t_567a1185020029 153-158
+  s_35b58401a9703e::t_d066d274fb9ca7 165-172
+  s_f72573a26ef7ab::t_946df9e2ea6f28 192-198
+  s_35b58401a9703e::t_e3ae5b55e865a0 139-145
+  s_f72573a26ef7ab::t_ddb87d17aff143 181-187
+  s_f72573a26ef7ab::t_9c9b0fa9df9b67 122-127,130,138,210-218
+  s_1875294b0b11de::t_fba587408218c2 114-120
+  s_35b58401a9703e::t_1059cb014d0f4c 121,128-129,131-137
+  s_f72573a26ef7ab::t_f7be976e3181eb 173-180
+  s_f72573a26ef7ab::t_3a4015cda2f6f7 188-191
+backend/src/services/ledger/ledger.test.ts
+  s_35b58401a9703e::t_9ec7dada8b6d9f 1-57,60-64,66-70,72,74-86,97
+  s_f72573a26ef7ab::t_db71a24a379288 230-236,238-250,252-259
+  s_35b58401a9703e::t_85049735577396 176-183,196,203-204
+  s_f72573a26ef7ab::t_170fdb7ddf7e5a 133,210-222,224,227-228
+  s_f72573a26ef7ab::t_72dd56b2819400 98,108,115,121,132,140,149,156-157,164,229,260-284
+  s_f72573a26ef7ab::t_bc121b75af0069 58-59,65,71,73,87-96,99-107,109-114,116-120,122-131,134-139,141-148,150-155,158-163,165-175,184-195,197-202,205-209,223,225-226,237,251
+backend/src/utils/expenseFilters.ts
+  s_35b58401a9703e::t_b7c6dc529d9014 1,34-41
+backend/src/controllers/assistant.ts
+  s_f72573a26ef7ab::t_bc5139597b1ad5 50,85-89
+  s_f72573a26ef7ab::t_ac0c2bade485b9 4,52
+  s_f72573a26ef7ab::t_2b481504d83fcb 1,3,7-9,13-14,24,51,53,55-72,74-75,90
+backend/src/services/ledger/calendar.ts
+  s_35b58401a9703e::t_a138cf7a3e454b 1-16
+  s_f72573a26ef7ab::t_a203b66ce9580c 17
+backend/src/services/ledger/planner.ts
+  s_35b58401a9703e::t_ffb2163c4cdf3c 29-36
+  s_35b58401a9703e::t_85049735577396 41-42
+  s_35b58401a9703e::t_2d1d3242713f72 7-8
+  s_35b58401a9703e::t_b74e967ee47489 16
+  s_f72573a26ef7ab::t_4057b4dec42207 1-2,4-6,9-10,12-14,17-28,37-40,43-47
+backend/src/utils/queryAmount.ts
+  s_f72573a26ef7ab::t_be7c933084fe68 21-31,33-36,38
+backend/src/controllers/assistant.test.ts
+  s_f72573a26ef7ab::t_b6a34ddcd33642 20-21,24-25
+  s_f72573a26ef7ab::t_144b4767458db9 1,4,16-17,26-28
+workflow/history/features/assistant/GREEN.md
+  s_f72573a26ef7ab::t_9c9b0fa9df9b67 59-61,67,74,81,87,93,99
+  s_35b58401a9703e::t_d066d274fb9ca7 94-98
+  s_f72573a26ef7ab::t_3a4015cda2f6f7 107-109
+  s_35b58401a9703e::t_567a1185020029 82-86
+  s_35b58401a9703e::t_d183d01cc6d33c 88-92
+  s_1875294b0b11de::t_fba587408218c2 55-57
+  s_35b58401a9703e::t_fb37241824f9b8 76-80
+  s_35b58401a9703e::t_1059cb014d0f4c 58,62-66,68
+  s_f72573a26ef7ab::t_f7be976e3181eb 100-103
+  s_f72573a26ef7ab::t_ddb87d17aff143 104-106
+  s_f72573a26ef7ab::t_946df9e2ea6f28 110-112
+  s_f72573a26ef7ab::t_f6943f81e865a9 113-115
+  s_35b58401a9703e::t_e3ae5b55e865a0 69-73,75
+  s_f72573a26ef7ab::t_23cddaffb846f8 116-120
+backend/eval/daily-20261222/results.json
+  s_f72573a26ef7ab::t_182a73f92258f2 1-1751
+frontend/src/components/AccountingAssistant.vue
+  s_f72573a26ef7ab::t_a5d7c7029a84b7 3,28-30,33-35,48-49,75,87-89,91,124-126,146,165,204,208-225,230-232,239,245,253,271,307,343,347,358-364,385-388,390-402
+backend/eval/integration.cjs
+  s_35b58401a9703e::t_9ae69f4a36c56b 1-19,21-111
+  s_35b58401a9703e::t_6a151fafb99ba0 20
+e2e/TEST-CATALOG.md
+  s_f72573a26ef7ab::t_170fdb7ddf7e5a 165,167-170,173-176,288-289
+  s_35b58401a9703e::t_1059cb014d0f4c 251-255,261-264
+  s_35b58401a9703e::t_fb37241824f9b8 273,275
+  s_f72573a26ef7ab::t_9c9b0fa9df9b67 256-260,270,276,296-300
+  s_35b58401a9703e::t_e3ae5b55e865a0 265-269,271-272,280-281
+  s_f72573a26ef7ab::t_cc2881e1f2cc19 287
+  s_f72573a26ef7ab::t_bd7b0a80287241 290-295
+  s_f72573a26ef7ab::t_215374d313e52e 274,277-279,282-286
+backend/eval/daily-20261222/average-recheck.json
+  s_f72573a26ef7ab::t_0d82bdb42d3290 1-286
+backend/src/services/deepseek/client.ts
+  s_35b58401a9703e::t_e267ed6f201b2b 28
+backend/src/services/ledger/conversation.test.ts
+  s_f72573a26ef7ab::t_b8c0e3e83655e2 1-19
+backend/src/utils/queryDates.test.ts
+  s_f72573a26ef7ab::t_38d89f026693be 1-23
+e2e/scripts/ledger-plan.sh
+  s_35b58401a9703e::t_f579af8a0afee2 1-4
+e2e/scripts/ledger-refresh.sh
+  s_f72573a26ef7ab::t_83aef5bc7aaaf0 1-64
+frontend/src/api/insights.ts
+  s_35b58401a9703e::t_6b1a24015ae0be 1,12-15,19-21,29,36-41,43-44,49-52,55-56,73,103,105-107,109,112-119,121
+frontend/src/api/ledger.ts
+  s_f72573a26ef7ab::t_8eee2625e6ef4b 1-63
+frontend/src/api/queryFilters.ts
+  s_35b58401a9703e::t_92a0ed68707951 9-11,31,51-52,117-118,120
+frontend/src/components/ExpenseForm.vue
+  s_f72573a26ef7ab::t_8a08d145d7a5c7 172,320,326
+frontend/src/components/InsightChart.vue
+  s_35b58401a9703e::t_544a70e5f95492 6,8,13,29
+frontend/src/components/LedgerQuestion.vue
+  s_35b58401a9703e::t_3d3cb21489b312 4,7-9,12,19-24,26,35,37,39,43-46,59
+frontend/src/components/LedgerRows.vue
+  s_1875294b0b11de::t_b425ae66bc8ec2 28
+frontend/src/components/VoiceRecordButton.vue
+  s_f72573a26ef7ab::t_bf238a1f9922cb 7,24,29
+frontend/src/components/VoiceRecordingOverlay.vue
+  s_f72573a26ef7ab::t_e447e4cd6b6f06 13,31
+frontend/src/composables/useVoiceExpenseRecording.ts
+  s_f72573a26ef7ab::t_66e906ee14d7b2 4-8,73
+frontend/src/composables/useVoiceRecorder.ts
+  s_f72573a26ef7ab::t_7920f01f2859b5 79-85,98-99,103,109-110,118,122-152,163,174,179-180
+frontend/src/views/Expenses.vue
+  s_f72573a26ef7ab::t_4e31b3b8d1a4f6 14,37-38,41,128,186-197,202,213,260,272,277,475,477-493
+frontend/src/views/Reports.vue
+  s_35b58401a9703e::t_bbb54a256e3d30 24,29,142-145,158
+workflow/current/SPEC.md
+  s_f72573a26ef7ab::t_d07718ec9d7d2b 3,9-10,12,17,23,27,31,33,35-37,39,41-43,47,53,57-58
+workflow/current/TEST.md
+  s_f72573a26ef7ab::t_d6a1738501688b 3,20-24,28-32,35,39-42
+workflow/current/VERIFY.md
+  s_f72573a26ef7ab::t_d4d22942718715 3,11,13-14,18-19,22-26,30-34,36,38-41,43,45-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a4072c584685c6cd9897570035caa8cd77249fe7",
+  "prompts": {},
+  "sessions": {
+    "s_1875294b0b11de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2980a-ba7f-7932-8f54-05da4758afed",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "cye2 <cye2@leqee.com>"
+    },
+    "s_35b58401a9703e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29963-89dc-7f01-be56-0bc2e19d6fc4",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "cye2 <cye2@leqee.com>"
+    },
+    "s_f72573a26ef7ab": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29b5a-ed16-7642-9420-3e0810af7e2f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "cye2 <cye2@leqee.com>"
+    }
+  }
+}
