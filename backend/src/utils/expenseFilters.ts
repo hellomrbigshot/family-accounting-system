@@ -1,3 +1,4 @@
+import { resolveReference } from '../services/ledger/details'
 import { Types } from 'mongoose'
 import type { Request } from 'express'
 
@@ -30,7 +31,14 @@ export function buildExpenseListQuery(userId: string, p: Request['query']) {
     if (!(start <= end)) throw new InvalidFilter('日期范围无效')
     query.date = { $gte: start, $lte: end }
   }
-  if (p.entryIds) query._id = { $in: values(p.entryIds).map(filterId) }
+  if (p.entryIds) {
+    const ids = values(p.entryIds)
+    const token = ids[0]
+    const selected = typeof token === 'string' && token.startsWith('ledger-') && ids.length===1
+      ? resolveReference(userId,token) : ids
+    if (!selected) throw new InvalidFilter('明细范围已失效，请重新查账')
+    query._id = { $in:selected.map(filterId) }
+  }
   if (p.category) query.category = filterId(p.category)
   else if (p.categories) query.category = { $in: values(p.categories).map(filterId) }
   if (p.excludeCategories) {

@@ -11,7 +11,7 @@
         <span>{{ selection.start }} 至 {{ selection.end }} · {{ filterLabel(selection) }}</span>
         <button @click="resetQuery">清除</button>
       </div>
-      <ExpenseAnswer v-if="selection && (selection.share || selection.compareStart || selection.limit || selection.metric && selection.metric !== 'total' || selection.group !== 'category' || selection.sort === 'value')" :query="selection" @query="applyQuery"/>
+      <ExpenseAnswer v-if="selection && !staleReport && (selection.plan || selection.share || selection.compareStart || selection.limit || selection.metric && selection.metric !== 'total' || selection.group !== 'category' || selection.sort === 'value')" :query="selection" @query="applyQuery"/>
       <details ref="filters" class="filters">
         <summary>
           <span><van-icon name="filter-o"/> {{ currentFilter?.name || '筛选' }}</span>
@@ -34,10 +34,11 @@
             @start="showStartDatePicker=true" @end="showEndDatePicker=true" @apply="handleDateQuery"/>
         </template>
       </details>
-      <p v-if="dailyInsight" class="daily">✦ {{ dailyInsight }}</p>
+      <p v-if="staleReport && selection?.plan" role="alert">统计刷新失败，<button @click="handleRefresh">重新加载</button></p>
+      <p v-else-if="dailyInsight" class="daily">✦ {{ dailyInsight }}</p>
 
       <!-- 支出列表 -->
-      <div class="bg-white rounded-2xl shadow-warm p-4 history-list">
+      <div v-if="!staleReport || !selection?.plan" class="bg-white rounded-2xl shadow-warm p-4 history-list">
         <div class="flex justify-between items-center mb-4">
           <div class="flex items-center flex-wrap gap-2">
             <h2 class="text-xl font-display font-bold text-gray-900">{{ selection?.metric === 'entries' ? '全部匹配明细' : '明细' }}</h2>
@@ -124,6 +125,7 @@ import ExpenseList from '@/components/ExpenseList.vue';
 import ExpenseForm from '@/components/ExpenseForm.vue';
 import FilterManager from '@/components/FilterManager.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { resolveLedger } from '@/api/ledger'
 import LedgerQuestion from '@/components/LedgerQuestion.vue'
 import ExpenseAnswer from '@/components/ExpenseAnswer.vue'
 import { filterLabel, routeFilters, queryFilters, type Query } from '@/api/queryFilters'
@@ -181,11 +183,23 @@ const dailyInsight = computed(() => {
   const name = categoryStore.allCategoriesForMapping.find(c => c.id === peak.category)?.name
   return average + ' · 最大一笔 ' + (name || '') + ' ' + formatAmount(peak.amount)
 })
-function applyQuery(q: Query) {
+const staleReport = ref(false)
+let queryRevision=0
+async function applyQuery(q: Query) {
+  const revision=++queryRevision
+  if(q.plan) {
+    try {
+      await resolveLedger(q)
+    } catch {
+      return showToast('无法完整执行，已保留原筛选')
+    }
+    if(revision!==queryRevision) return
+  }
   const id = queryFilters(q).category
   if (filters.value) filters.value.open = false
   filterStore.clearCurrentFilter()
   searchQuery.value = ''
+  staleReport.value = false
   selection.value = q
   selectedTag.value = q.tagId
   selectedCategory.value = id
@@ -196,6 +210,7 @@ function applyQuery(q: Query) {
   fetchExpenses()
 }
 function resetQuery() {
+  queryRevision++
   selectedTag.value = undefined
   selectedCategory.value = undefined
   selection.value = undefined
@@ -242,6 +257,7 @@ const handleDateQuery = () => {
   const start = currentStartDate.value.join('-')
   const end = currentEndDate.value.join('-')
   if (start > end) return void showToast('开始日期不能晚于结束日期')
+  if(selection.value?.plan) return applyQuery({...selection.value,patch:{kind:'period',start,end}})
   query.startDate = start
   query.endDate = end
   if (filters.value) filters.value.open = false
@@ -253,12 +269,12 @@ const handleDateQuery = () => {
 
 const handleSuccess = () => {
   showForm.value = false;
-  fetchExpenses();
+  return handleRefresh()
 };
 
 const handleEditSuccess = () => {
   showEditForm.value = false;
-  fetchExpenses();
+  return handleRefresh()
 };
 
 const handleEdit = (expense: any) => {
@@ -456,10 +472,25 @@ onMounted(async () => {
 
 });
 
-// 处理删除成功后的刷新
+// 写入后重新执行原计划，汇总和明细使用同一批新入选的账单。
 const handleRefresh = async () => {
-  await fetchExpenses();
-};
+  const current = selection.value
+  if (current?.plan) {
+    const revision = ++queryRevision
+    const next = { ...current }
+    try {
+      await resolveLedger(next, undefined, true)
+    } catch {
+      if (revision !== queryRevision || current !== selection.value) return
+      staleReport.value = true
+      return
+    }
+    if (revision !== queryRevision || current !== selection.value) return
+    selection.value = next
+    staleReport.value = false
+  }
+  await fetchExpenses()
+}
 
 const listHasMore = computed(() => expenseStore.expensesPagination.hasMore)
 const totalAmount = computed(() => expenseStore.expensesSummary.totalAmount)

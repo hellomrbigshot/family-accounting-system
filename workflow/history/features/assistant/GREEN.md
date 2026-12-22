@@ -52,3 +52,69 @@ AC-16 至 AC-20 已映射到 queryPlan.test.ts、expenseStats.test.ts、ledgerMa
 
 ## 查账提交前复审
 AC-21 已归档。后端 141 项、前端 9 项及构建通过。暂存代码副本复用本机依赖后再次通过，未使用本地私有配置。临时 MongoDB 验证 8 组筛选及 2 组排行，另经 Axios、Express 控制器验证离散金额、严格比较、追问排除和千分位区间。五组 E2E 与历史流程复核见 [VERIFY-LOG](../../VERIFY-LOG.md)。未调用在线模型。
+
+## 单笔排行识别修复
+AC-22 由 queryPlan.test.ts 和 assistant.sh 覆盖。截图原句已在真实本地接口及隔离测试库中验证，12 笔中按金额降序展示前 10 笔，合计 750 元，明细与排行一致，其他家庭和跨年记录未混入。前后端构建、后端 152 项、前端 9 项、pnpm test:e2e 五组通过。明确的排行问题无需调用外部模型。
+
+## 查账语义与结果交叉复核
+AC-23 至 AC-26 的现行自动化覆盖见 ledger.test.ts、queryDates.test.ts、assistant.test.ts、ledger-plan.sh 和 assistant.sh。以下早期实验结果仅作历史记录，旧模型回放脚本和原始日志不随当前实现发布。日常小样本见[对照记录](../../../../backend/eval/daily-20261222/README.md)。
+
+## 2026-12-22 查账 V2 · 确定性回归通过
+
+- VERIFY 使用 agent-browser 手机模拟，固定模型计划，实际执行助手分月排行并切换按天，分析页同一查询成功，无横向溢出。历史脚本 30 项通过，0 失败，0 跳过，另有超预算展示 1 项条件不足。未实测真机麦克风。
+- TEST 首轮中断于分类页，复跑发现旧排行断言仍依赖已退役的本地解析。保留旧统计契约断言，增加 V2 图表和链接检查。最终 pnpm test:e2e 五组通过。pnpm test:e2e ledger-plan 另行通过，固定模型输出，临时 MongoDB 隔离，D01–20 共 21 组。AC-27 至 AC-31 见 e2e/TEST-CATALOG.md。
+- pnpm build、后端 Jest 9 套 174 项、前端 node --experimental-strip-types --test tests/*.test.mjs 9 项通过。
+- 真实模型主批次 83/84 符合目标，1 次误拒。扩展题仍有误拒，不能据此宣称全部自然语言能力通过。原始样本及限制见 本地实测报告。
+- 归档仅移出本轮 current 内容。工作区已有其他任务的 SPEC 和阶段记录，未全量重置。
+
+## 2026-12-22 连续追问与独立保留题
+
+- VERIFY 手机视口 agent-browser 在报表页模拟询问门槛，确认下一轮携带未决原文，实际执行成功后清除未决原文并保留成功计划。
+- TEST 本轮 pnpm test:e2e 五组通过。后续仅调整后端校验和提示，最后运行 pnpm test:e2e ledger-plan、pnpm build、后端 184 项 Jest 和 57 轮离线模型回放通过。本轮前端 9 项测试通过。
+- AC-32 至 AC-34 见 TEST-CATALOG。本地评测与勘误 区分 37 轮首次保留测试与 57 轮回归。暂未进行跨页面恢复和真机 ASR 验证。
+- 归档仅移出本轮 current 内容，保留并行任务的工作流记录。
+
+## 2026-12-22 多轮待澄清 AC-35 至 AC-37
+
+- VERIFY 使用 agent-browser 在报表页连续补充，模拟执行失败并重试，检查成功后清理与取消后保留上次计划。
+- TEST 默认 pnpm test:e2e 五组通过。另跑 dialogue 与 ledger-plan 通过。最后的后端调整后重跑 ledger-plan、192 项 Jest、类型检查、构建和原有 57 轮回放通过。前端 9 项通过。
+- 本地长对话报告 含两批首次盲测及逐轮对照。246 轮最近录制离线复核一致，仍有 4 次误拒。确定性检查通过，真实识别尚有局限。保留其他任务的 current 内容。
+
+## 2026-12-22 长对话泛化 AC-38、AC-39
+
+- VERIFY 使用 agent-browser 在报表页先补充条件，再模拟执行失败和重试、取消。首次脚本等待超时，独立重跑通过，最终 ab errors 未显示错误。
+- TEST 默认 pnpm test:e2e 五组通过。最后的后端调整后重新执行 ledger-plan、类型检查、201 项 Jest、构建、原有 57 轮和 246 轮离线核验通过。原有比例对话新增一次模型请求，单独重录三轮后验证。
+- 本地盲测报告 记录两批首测 188/213 轮、12/30 组。新题最终 212/213 轮、29/30 组，旧题 60/60。最终 273 轮离线复现一致，仍有一次主指标错，未观察到选集错误或误拒。
+
+## 2026-12-22 追问变更范围 AC-40、AC-41
+
+- VERIFY 报表页先连续补充，再模拟执行错误、重试和取消。agent-browser 两次等候超时后，为各次请求分开设置拦截地址，独立重跑通过，ab errors 无输出。
+- TEST 默认 pnpm test:e2e 五组通过。后续后端调整后 ledger-plan、212 个 Jest、类型检查、构建、57/246/273 轮历史离线回放通过。两类独立意图判断补录，当前月场景重录一条对话，历史预期未改。
+- 本地首次盲测与回归报告 保留首版 39 次异常、第二批名额勘误和全部中间录制。首次跨版本 25/66 组通过，最新回归 63/66 组，9 次误拒仍待解决。确定性检查通过，首次盲测的总体提升尚未证实。
+
+## 2026-12-22 暂缓执行 AC-42～45，语义验收未通过
+
+- VERIFY 报表页 agent-browser 验证分轮补条件、失败重试、成功和取消后的引用。最初移动端操作曾未触发提交或取消，改用原生表单提交及按钮事件并核实待补充按钮消失，最终专项通过。
+- TEST 默认 pnpm test:e2e 五组、ledger-plan、223 项 Jest、后端类型检查、构建和 57/246/273/498 轮历史回放通过。历史回放通过指结果与录制一致，保留已知失败。新增加的独立判断按完整输入补录。
+- 本地实测报告 汇总三个锁定版。最终新题首遍 5/6 组、43/44 轮，三遍 14/18 组。原 9 次误拒消失，换题新增 2 次选账错误。严格检查未通过，不能标记为可发布。
+
+## 家庭助手精简试验
+前后端类型检查通过。backend 下 pnpm exec jest --runInBand 通过 12 套 229 项。simpleAssistant.test.ts 覆盖单次规划、切题、一次澄清、异常计划、转写、记账及清除条件。
+pnpm test:e2e 默认五组通过。AC-46 快捷查询及独立筛选删除由 assistant.sh 和 simpleAssistant.test.ts 覆盖。AC-47 以控制器模拟响应检查调用上限。AC-48 由 assistant.sh 验证倒计时、超时回填及手动发送，voice-tags.sh 覆盖填表重录。历史多轮暂缓评测不作为本版验收。未测线上模型准确率和实际 Token 降幅。
+
+## 家庭助手架构收敛
+AC-49 与 AC-50 通过。backend 构建、类型检查及 Jest 11 套 193 项通过。ledger.test.ts 保留金额区间、条件增量和执行验证。simpleAssistant.test.ts 与 conversation.test.ts 检查单次规划、澄清快照、归属和有效期。退役多轮重试和等待放行用例。pnpm test:e2e 和 pnpm test:e2e dialogue 通过。未调用真实模型。
+
+## 日常笔均追问
+AC-51 通过。simpleAssistant.test.ts 检查日期、分类、笔均及调用次数。类型检查、Jest 194 项、pnpm test:e2e 通过。真实模型 6 轮 6 次调用全部通过，记录见 backend/eval/daily-20261222/average-recheck.json。
+
+## 退役旧查询解析器
+AC-52、AC-53 通过。后端构建、Jest 11 套 140 项、pnpm test:e2e 默认五组和 ledger-plan 的 21 个隔离数据库场景通过。删除旧解析专用断言，日期、金额、误写保护、引号备注、排名等测试转入 queryDates.test.ts、assistant.test.ts 和 ledger.test.ts。复用 average-recheck.json 的 6 轮真实模型响应离线验证，计划、账单和金额一致，无付费调用。
+
+## 查账六项修复
+AC-54 至 AC-59 已登记。ledger.test.ts 覆盖区间、日期、排名和基期，simpleAssistant.test.ts 覆盖不支持的意图和标签。前后端类型检查、Jest 149 项、pnpm test:e2e 默认五组、ledger-plan 与 ledger-refresh 通过。离线回放 6 轮既有响应，结果一致，本次未调用在线模型。
+
+## 家庭助手合并前复审
+AC-60 至 AC-62 由 ledger.test.ts 覆盖日期、比较和筛选清除及金额连接。AC-63 由 assistant.sh 覆盖录音期间互斥，AC-64 由 assistant.test.ts 覆盖明确消费和误记保护。
+
+暂存区独立副本构建前后端成功，后端 Jest 157 项、前端 9 项及临时 MongoDB 的 ledger-plan 21 项通过。pnpm test:e2e 默认五组、ledger-refresh 和 dialogue 通过。

@@ -169,6 +169,7 @@
 
   <VoiceRecordingOverlay
     :show="voiceRerecording"
+    :remaining="remaining"
     :is-recording="isRecording"
     :processing="processing"
     :z-index="4000"
@@ -316,12 +317,13 @@ const emit = defineEmits<{
 }>();
 
 const {
+  remaining,
   isRecording,
   processing,
   startRecording,
   finishRecording,
   cancelRecording,
-} = useVoiceExpenseRecording();
+} = useVoiceExpenseRecording(() => void handleVoiceRerecordFinish())
 
 const displayVoiceRawText = ref<string | undefined>(undefined);
 const voiceRerecording = computed(() => isRecording.value || processing.value);

@@ -4,6 +4,7 @@
   </button>
   <VoiceRecordingOverlay
     :show="isRecording || processing"
+    :remaining="remaining"
     :is-recording="isRecording"
     :processing="processing"
     @finish="handleFinishRecording"
@@ -20,11 +21,12 @@ const emit = defineEmits<{
 }>();
 
 const {
+  remaining,
   isRecording,
   processing,
   startRecording,
   finishRecording,
-} = useVoiceExpenseRecording();
+} = useVoiceExpenseRecording(() => void handleFinishRecording())
 
 const handleClick = async () => {
   if (processing.value) {

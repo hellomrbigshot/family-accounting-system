@@ -1,0 +1,1751 @@
+{
+  "sets": [
+    [
+      {
+        "text": "午饭吃了十八块五",
+        "type": "记账",
+        "items": [
+          [
+            18.5,
+            "餐饮",
+            22,
+            "午"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "text": "昨天坐地铁花了4元",
+        "type": "记账",
+        "items": [
+          [
+            4,
+            "交通",
+            21,
+            "地铁"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "text": "今天买苹果和香蕉一共32元",
+        "type": "记账",
+        "items": [
+          [
+            32,
+            "水果",
+            22,
+            "苹果|香蕉|水果"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "text": "前天去医院看病花了126.8元",
+        "type": "记账",
+        "items": [
+          [
+            126.8,
+            "医疗",
+            20,
+            "医院|看病|就医|医疗"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "text": "打车42块，打上出差标签",
+        "type": "记账",
+        "items": [
+          [
+            42,
+            "交通",
+            22,
+            "打车",
+            "出差"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "text": "早饭8块，午饭23块，坐公交2块",
+        "type": "记账",
+        "items": [
+          [
+            8,
+            "餐饮",
+            22,
+            "早"
+          ],
+          [
+            23,
+            "餐饮",
+            22,
+            "午"
+          ],
+          [
+            2,
+            "交通",
+            22,
+            "公交"
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "text": "今天一共花了多少钱？",
+        "ids": "AB",
+        "metric": "total",
+        "period": "today",
+        "group": "category",
+        "type": "查账"
+      }
+    ],
+    [
+      {
+        "text": "这个月买东西，购物分类一共花了多少钱？",
+        "ids": "F",
+        "metric": "total",
+        "period": "month",
+        "group": "category",
+        "type": "查账"
+      }
+    ],
+    [
+      {
+        "text": "这个月带出差标签的支出有多少？",
+        "ids": "EL",
+        "metric": "total",
+        "period": "month",
+        "group": "category",
+        "type": "查账"
+      }
+    ],
+    [
+      {
+        "text": "这个月按天看一下支出趋势",
+        "ids": "ABCDEFGLMNP",
+        "metric": "total",
+        "period": "month",
+        "group": "day",
+        "type": "查账"
+      }
+    ],
+    [
+      {
+        "text": "这个月餐饮花了多少钱？",
+        "ids": "ACDGL",
+        "metric": "total",
+        "period": "month",
+        "group": "category",
+        "type": "查账"
+      },
+      {
+        "text": "那上个月呢？",
+        "ids": "HIJ",
+        "metric": "total",
+        "period": "last",
+        "group": "category",
+        "type": "追问"
+      },
+      {
+        "text": "平均每笔多少钱？",
+        "ids": "HIJ",
+        "metric": "average",
+        "period": "last",
+        "group": "category",
+        "type": "追问"
+      }
+    ],
+    [
+      {
+        "text": "这个月交通花了多少？",
+        "ids": "BEMN",
+        "metric": "total",
+        "period": "month",
+        "group": "category",
+        "type": "查账"
+      },
+      {
+        "text": "只看单笔超过20元的",
+        "ids": "EM",
+        "metric": "total",
+        "period": "month",
+        "group": "category",
+        "type": "追问"
+      },
+      {
+        "text": "一共有几笔？",
+        "ids": "EM",
+        "metric": "count",
+        "period": "month",
+        "group": "category",
+        "type": "追问"
+      }
+    ]
+  ],
+  "data": [
+    {
+      "id": "A",
+      "date": "2026-12-22",
+      "cents": 1800,
+      "category": "餐饮",
+      "memo": "午餐",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "B",
+      "date": "2026-12-22",
+      "cents": 400,
+      "category": "交通",
+      "memo": "地铁",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "C",
+      "date": "2026-12-21",
+      "cents": 3600,
+      "category": "餐饮",
+      "memo": "外卖",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "D",
+      "date": "2026-12-20",
+      "cents": 6800,
+      "category": "餐饮",
+      "memo": "聚餐",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "E",
+      "date": "2026-12-18",
+      "cents": 4200,
+      "category": "交通",
+      "memo": "打车",
+      "tags": [
+        "出差"
+      ],
+      "extra": false
+    },
+    {
+      "id": "F",
+      "date": "2026-12-11",
+      "cents": 12900,
+      "category": "购物",
+      "memo": "鞋子",
+      "tags": [],
+      "extra": true
+    },
+    {
+      "id": "G",
+      "date": "2026-12-10",
+      "cents": 950,
+      "category": "餐饮",
+      "memo": "早餐",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "H",
+      "date": "2026-11-05",
+      "cents": 1500,
+      "category": "餐饮",
+      "memo": "早餐",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "I",
+      "date": "2026-11-06",
+      "cents": 6000,
+      "category": "餐饮",
+      "memo": "晚饭",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "J",
+      "date": "2026-11-12",
+      "cents": 3900,
+      "category": "餐饮",
+      "memo": "外卖",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "K",
+      "date": "2026-11-13",
+      "cents": 3600,
+      "category": "交通",
+      "memo": "打车",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "L",
+      "date": "2026-12-09",
+      "cents": 5000,
+      "category": "餐饮",
+      "memo": "午餐",
+      "tags": [
+        "出差"
+      ],
+      "extra": false
+    },
+    {
+      "id": "M",
+      "date": "2026-12-06",
+      "cents": 2800,
+      "category": "交通",
+      "memo": "打车",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "N",
+      "date": "2026-12-03",
+      "cents": 1000,
+      "category": "交通",
+      "memo": "公交",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "O",
+      "date": "2026-10-02",
+      "cents": 3300,
+      "category": "餐饮",
+      "memo": "早饭",
+      "tags": [],
+      "extra": false
+    },
+    {
+      "id": "P",
+      "date": "2026-12-01",
+      "cents": 12000,
+      "category": "医疗",
+      "memo": "看病",
+      "tags": [],
+      "extra": false
+    }
+  ],
+  "names": {
+    "categories": [
+      "餐饮",
+      "交通",
+      "购物",
+      "娱乐",
+      "居住",
+      "医疗",
+      "教育",
+      "数码",
+      "美容",
+      "宠物",
+      "家居",
+      "水果",
+      "旅游",
+      "金融",
+      "通讯",
+      "其他"
+    ],
+    "tags": [
+      "出差",
+      "亲子"
+    ]
+  },
+  "today": "2026-12-22",
+  "rows": [
+    {
+      "version": "old",
+      "i": 1,
+      "type": "记账",
+      "text": "午饭吃了十八块五",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1439,
+          "input": 1397,
+          "output": 42,
+          "cached": 1024
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 554,
+          "input": 549,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-22",
+            "category": "餐饮",
+            "amount": 18.5,
+            "description": "午饭",
+            "isExtra": false,
+            "tagNames": []
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 2,
+      "type": "记账",
+      "text": "昨天坐地铁花了4元",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1438,
+          "input": 1398,
+          "output": 40,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 553,
+          "input": 548,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-21",
+            "category": "交通",
+            "amount": 4,
+            "description": "地铁",
+            "isExtra": false,
+            "tagNames": []
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 1,
+      "type": "记账",
+      "text": "午饭吃了十八块五",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 503,
+          "input": 461,
+          "output": 42,
+          "cached": 0
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-22",
+            "category": "餐饮",
+            "amount": 18.5,
+            "description": "午饭",
+            "isExtra": false,
+            "tagNames": []
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 2,
+      "type": "记账",
+      "text": "昨天坐地铁花了4元",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 502,
+          "input": 462,
+          "output": 40,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-21",
+            "category": "交通",
+            "amount": 4,
+            "description": "地铁",
+            "isExtra": false,
+            "tagNames": []
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 3,
+      "type": "记账",
+      "text": "今天买苹果和香蕉一共32元",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1442,
+          "input": 1400,
+          "output": 42,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 557,
+          "input": 552,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-22",
+            "category": "水果",
+            "amount": 32,
+            "description": "苹果和香蕉",
+            "isExtra": false,
+            "tagNames": []
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 3,
+      "type": "记账",
+      "text": "今天买苹果和香蕉一共32元",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 506,
+          "input": 464,
+          "output": 42,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-22",
+            "category": "水果",
+            "amount": 32,
+            "description": "苹果和香蕉",
+            "isExtra": false,
+            "tagNames": []
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 4,
+      "type": "记账",
+      "text": "前天去医院看病花了126.8元",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 506,
+          "input": 464,
+          "output": 42,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-20",
+            "category": "医疗",
+            "amount": 126.8,
+            "description": "看病",
+            "isExtra": false,
+            "tagNames": []
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 5,
+      "type": "记账",
+      "text": "打车42块，打上出差标签",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 506,
+          "input": 464,
+          "output": 42,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-22",
+            "category": "交通",
+            "amount": 42,
+            "description": "打车",
+            "isExtra": false,
+            "tagNames": [
+              "出差"
+            ]
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 6,
+      "type": "记账",
+      "text": "早饭8块，午饭23块，坐公交2块",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 571,
+          "input": 468,
+          "output": 103,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-22",
+            "category": "餐饮",
+            "amount": 8,
+            "description": "早饭",
+            "isExtra": false,
+            "tagNames": []
+          },
+          {
+            "date": "2026-12-22",
+            "category": "餐饮",
+            "amount": 23,
+            "description": "午饭",
+            "isExtra": false,
+            "tagNames": []
+          },
+          {
+            "date": "2026-12-22",
+            "category": "交通",
+            "amount": 2,
+            "description": "坐公交",
+            "isExtra": false,
+            "tagNames": []
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 7,
+      "type": "查账",
+      "text": "今天一共花了多少钱？",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 393,
+          "input": 351,
+          "output": 42,
+          "cached": 0
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-22",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total"
+        },
+        "start": "2026-12-22",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "AB",
+          "total": 2200,
+          "count": 2,
+          "mean": 1100
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 4,
+      "type": "记账",
+      "text": "前天去医院看病花了126.8元",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1442,
+          "input": 1400,
+          "output": 42,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 557,
+          "input": 552,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-20",
+            "category": "医疗",
+            "amount": 126.8,
+            "description": "看病",
+            "isExtra": false,
+            "tagNames": []
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 8,
+      "type": "查账",
+      "text": "这个月买东西，购物分类一共花了多少钱？",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 404,
+          "input": 356,
+          "output": 48,
+          "cached": 128
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "category": "购物"
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "F",
+          "total": 12900,
+          "count": 1,
+          "mean": 12900
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 9,
+      "type": "查账",
+      "text": "这个月带出差标签的支出有多少？",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 403,
+          "input": 355,
+          "output": 48,
+          "cached": 128
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "tag": "出差"
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "EL",
+          "total": 9200,
+          "count": 2,
+          "mean": 4600
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 5,
+      "type": "记账",
+      "text": "打车42块，打上出差标签",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1442,
+          "input": 1400,
+          "output": 42,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 557,
+          "input": 552,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-22",
+            "category": "交通",
+            "amount": 42,
+            "description": "打车",
+            "isExtra": false,
+            "tagNames": [
+              "出差"
+            ]
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 10,
+      "type": "查账",
+      "text": "这个月按天看一下支出趋势",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 395,
+          "input": 353,
+          "output": 42,
+          "cached": 128
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "day",
+          "metric": "total"
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "day",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "ABCDEFGLMNP",
+          "total": 51450,
+          "count": 11,
+          "mean": 4677
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 11,
+      "type": "查账",
+      "text": "这个月餐饮花了多少钱？",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 400,
+          "input": 352,
+          "output": 48,
+          "cached": 128
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "category": "餐饮"
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "ACDGL",
+          "total": 18150,
+          "count": 5,
+          "mean": 3630
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 12,
+      "type": "追问",
+      "text": "那上个月呢？",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 525,
+          "input": 485,
+          "output": 40,
+          "cached": 0
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-11-01",
+          "end": "2026-11-30",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "category": "餐饮"
+          }
+        },
+        "start": "2026-11-01",
+        "end": "2026-11-30",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "HIJ",
+          "total": 11400,
+          "count": 3,
+          "mean": 3800
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 6,
+      "type": "记账",
+      "text": "早饭8块，午饭23块，坐公交2块",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1507,
+          "input": 1404,
+          "output": 103,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 622,
+          "input": 617,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "add",
+        "items": [
+          {
+            "date": "2026-12-22",
+            "category": "餐饮",
+            "amount": 8,
+            "description": "早饭",
+            "isExtra": false,
+            "tagNames": []
+          },
+          {
+            "date": "2026-12-22",
+            "category": "餐饮",
+            "amount": 23,
+            "description": "午饭",
+            "isExtra": false,
+            "tagNames": []
+          },
+          {
+            "date": "2026-12-22",
+            "category": "交通",
+            "amount": 2,
+            "description": "坐公交",
+            "isExtra": false,
+            "tagNames": []
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 13,
+      "type": "追问",
+      "text": "平均每笔多少钱？",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 529,
+          "input": 485,
+          "output": 44,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "ask",
+        "message": "请重新完整描述时间、筛选条件和统计方式。"
+      },
+      "ok": false
+    },
+    {
+      "version": "new",
+      "i": 14,
+      "type": "查账",
+      "text": "这个月交通花了多少？",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 400,
+          "input": 352,
+          "output": 48,
+          "cached": 128
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "category": "交通"
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "BEMN",
+          "total": 8400,
+          "count": 4,
+          "mean": 2100
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 7,
+      "type": "查账",
+      "text": "今天一共花了多少钱？",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1439,
+          "input": 1397,
+          "output": 42,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 588,
+          "input": 583,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-22",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total"
+        },
+        "start": "2026-12-22",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "AB",
+          "total": 2200,
+          "count": 2,
+          "mean": 1100
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 15,
+      "type": "追问",
+      "text": "只看单笔超过20元的",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 628,
+          "input": 596,
+          "output": 32,
+          "cached": 128
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "all": [
+              {
+                "category": "交通"
+              },
+              {
+                "amount": {
+                  "op": "gt",
+                  "value": 20
+                }
+              }
+            ]
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "EM",
+          "total": 7000,
+          "count": 2,
+          "mean": 3500
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "new",
+      "i": 16,
+      "type": "追问",
+      "text": "一共有几笔？",
+      "calls": 1,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 526,
+          "input": 499,
+          "output": 27,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "count",
+          "where": {
+            "all": [
+              {
+                "category": "交通"
+              },
+              {
+                "amount": {
+                  "op": "gt",
+                  "value": 20
+                }
+              }
+            ]
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "count",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "EM",
+          "total": 7000,
+          "count": 2,
+          "mean": 3500
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 8,
+      "type": "查账",
+      "text": "这个月买东西，购物分类一共花了多少钱？",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1450,
+          "input": 1402,
+          "output": 48,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 594,
+          "input": 589,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "category": "购物"
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "F",
+          "total": 12900,
+          "count": 1,
+          "mean": 12900
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 9,
+      "type": "查账",
+      "text": "这个月带出差标签的支出有多少？",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1449,
+          "input": 1401,
+          "output": 48,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 593,
+          "input": 588,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "tag": "出差"
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "EL",
+          "total": 9200,
+          "count": 2,
+          "mean": 4600
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 10,
+      "type": "查账",
+      "text": "这个月按天看一下支出趋势",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1441,
+          "input": 1399,
+          "output": 42,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 576,
+          "input": 571,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "day",
+          "metric": "total"
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "day",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "ABCDEFGLMNP",
+          "total": 51450,
+          "count": 11,
+          "mean": 4677
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 11,
+      "type": "查账",
+      "text": "这个月餐饮花了多少钱？",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1446,
+          "input": 1398,
+          "output": 48,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 590,
+          "input": 585,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "category": "餐饮"
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "ACDGL",
+          "total": 18150,
+          "count": 5,
+          "mean": 3630
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 12,
+      "type": "追问",
+      "text": "那上个月呢？",
+      "calls": 3,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1472,
+          "input": 1432,
+          "output": 40,
+          "cached": 1280
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 124,
+          "input": 119,
+          "output": 5,
+          "cached": 0
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 756,
+          "input": 751,
+          "output": 5,
+          "cached": 384
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-11-01",
+          "end": "2026-11-30",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "category": "餐饮"
+          }
+        },
+        "start": "2026-11-01",
+        "end": "2026-11-30",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "HIJ",
+          "total": 11400,
+          "count": 3,
+          "mean": 3800
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 13,
+      "type": "追问",
+      "text": "平均每笔多少钱？",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1459,
+          "input": 1432,
+          "output": 27,
+          "cached": 1280
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 737,
+          "input": 732,
+          "output": 5,
+          "cached": 384
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-11-01",
+          "end": "2026-11-30",
+          "group": "category",
+          "metric": "average",
+          "where": {
+            "category": "餐饮"
+          }
+        },
+        "start": "2026-11-01",
+        "end": "2026-11-30",
+        "group": "category",
+        "metric": "average",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "HIJ",
+          "total": 11400,
+          "count": 3,
+          "mean": 3800
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 14,
+      "type": "查账",
+      "text": "这个月交通花了多少？",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1446,
+          "input": 1398,
+          "output": 48,
+          "cached": 1152
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 590,
+          "input": 585,
+          "output": 5,
+          "cached": 256
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "category": "交通"
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "BEMN",
+          "total": 8400,
+          "count": 4,
+          "mean": 2100
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 15,
+      "type": "追问",
+      "text": "只看单笔超过20元的",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1465,
+          "input": 1433,
+          "output": 32,
+          "cached": 1280
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 746,
+          "input": 741,
+          "output": 5,
+          "cached": 384
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "total",
+          "where": {
+            "all": [
+              {
+                "category": "交通"
+              },
+              {
+                "amount": {
+                  "op": "gt",
+                  "value": 20
+                }
+              }
+            ]
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "EM",
+          "total": 7000,
+          "count": 2,
+          "mean": 3500
+        }
+      },
+      "ok": true
+    },
+    {
+      "version": "old",
+      "i": 16,
+      "type": "追问",
+      "text": "一共有几笔？",
+      "calls": 2,
+      "usage": [
+        {
+          "model": "deepseek-flash",
+          "total": 1473,
+          "input": 1446,
+          "output": 27,
+          "cached": 1280
+        },
+        {
+          "model": "deepseek-flash",
+          "total": 747,
+          "input": 742,
+          "output": 5,
+          "cached": 384
+        }
+      ],
+      "result": {
+        "action": "query",
+        "plan": {
+          "start": "2026-12-01",
+          "end": "2026-12-22",
+          "group": "category",
+          "metric": "count",
+          "where": {
+            "all": [
+              {
+                "category": "交通"
+              },
+              {
+                "amount": {
+                  "op": "gt",
+                  "value": 20
+                }
+              }
+            ]
+          }
+        },
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "count",
+        "share": false,
+        "regular": false,
+        "category": "",
+        "keyword": "",
+        "actual": {
+          "ids": "EM",
+          "total": 7000,
+          "count": 2,
+          "mean": 3500
+        }
+      },
+      "ok": true
+    }
+  ]
+}

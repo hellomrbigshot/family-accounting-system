@@ -76,7 +76,13 @@ const encodeWav = (samples: Float32Array, sampleRate: number): Blob => {
   return new Blob([view], { type: 'audio/wav' });
 };
 
-export function useVoiceRecorder() {
+export function useVoiceRecorder(onLimit: () => void) {
+  const remaining = ref(30)
+  let timer: number | undefined
+  let deadline = 0
+  const atLimit = () => performance.now() >= deadline
+  let starting = false
+  let disposed = false
   const isRecording = ref(false);
   const isSupported = typeof window !== 'undefined'
     && !!navigator.mediaDevices?.getUserMedia
@@ -89,19 +95,19 @@ export function useVoiceRecorder() {
   let chunks: Float32Array[] = [];
 
   const cleanup = async () => {
+    window.clearInterval(timer)
+    isRecording.value = false
     processor?.disconnect();
     source?.disconnect();
     mediaStream?.getTracks().forEach((track) => track.stop());
-    if (audioContext && audioContext.state !== 'closed') {
-      await audioContext.close();
-    }
+    const closing = audioContext
 
     processor = null;
     source = null;
     mediaStream = null;
     audioContext = null;
-    chunks = [];
-    isRecording.value = false;
+    chunks = []
+    if (closing && closing.state !== 'closed') await closing.close()
   };
 
   const start = async () => {
@@ -109,25 +115,41 @@ export function useVoiceRecorder() {
       throw new Error('当前浏览器不支持录音');
     }
 
-    if (isRecording.value) {
+    if (isRecording.value || starting) {
       return;
     }
 
-    await cleanup();
+    starting = true
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (disposed) return await cleanup()
+      audioContext = new AudioContext();
+      source = audioContext.createMediaStreamSource(mediaStream);
+      processor = audioContext.createScriptProcessor(4096, 1, 1);
+      chunks = [];
 
-    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    audioContext = new AudioContext();
-    source = audioContext.createMediaStreamSource(mediaStream);
-    processor = audioContext.createScriptProcessor(4096, 1, 1);
-    chunks = [];
+      processor.onaudioprocess = (event) => {
+        chunks.push(new Float32Array(event.inputBuffer.getChannelData(0)));
+      };
 
-    processor.onaudioprocess = (event) => {
-      chunks.push(new Float32Array(event.inputBuffer.getChannelData(0)));
-    };
-
-    source.connect(processor);
-    processor.connect(audioContext.destination);
-    isRecording.value = true;
+      source.connect(processor);
+      processor.connect(audioContext.destination);
+      isRecording.value = true
+      remaining.value = 30
+      deadline = performance.now() + 30000
+      timer = window.setInterval(() => {
+        remaining.value = Math.max(0, Math.ceil((deadline - performance.now()) / 1000))
+        if (!remaining.value) {
+          window.clearInterval(timer)
+          onLimit()
+        }
+      }, 100)
+    } catch (error) {
+      await cleanup()
+      throw error
+    } finally {
+      starting = false
+    }
   };
 
   const stop = async (): Promise<Blob> => {
@@ -138,7 +160,7 @@ export function useVoiceRecorder() {
     const sampleRate = audioContext.sampleRate;
     const merged = mergeFloat32Arrays(chunks);
     const downsampled = downsampleBuffer(merged, sampleRate, TARGET_SAMPLE_RATE);
-    const wavBlob = encodeWav(downsampled, TARGET_SAMPLE_RATE);
+    const wavBlob = encodeWav(downsampled.subarray(0, 30 * TARGET_SAMPLE_RATE), TARGET_SAMPLE_RATE);
 
     await cleanup();
     return wavBlob;
@@ -149,10 +171,13 @@ export function useVoiceRecorder() {
   };
 
   onBeforeUnmount(() => {
+    disposed = true
     void cleanup();
   });
 
   return {
+    atLimit,
+    remaining,
     isRecording,
     isSupported,
     start,

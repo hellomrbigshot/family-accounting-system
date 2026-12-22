@@ -1,3 +1,4 @@
+import { analyzeLedger } from '../controllers/ledger'
 import { assistant } from '../controllers/assistant';
 import { Router } from 'express';
 import multer from 'multer';
@@ -13,6 +14,7 @@ const upload = multer({
 });
 
 router.use(auth);
+router.post('/ledger', analyzeLedger)
 router.post('/assistant', upload.single('audio'), assistant);
 router.post('/expense-from-voice', upload.single('audio'), expenseFromVoice);
 

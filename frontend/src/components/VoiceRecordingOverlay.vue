@@ -10,7 +10,7 @@
           {{ processing ? '正在识别...' : isRecording ? '正在录音' : '' }}
         </p>
         <p class="voice-overlay__hint">
-          {{ processing ? '请稍候，AI 正在解析记账内容' : '说完后点击结束录音' }}
+          {{ processing ? '请稍候，AI 正在解析记账内容' : remaining <= 5 ? '剩余 ' + remaining + ' 秒' : '最长 30 秒，说完后点击结束录音' }}
         </p>
         <van-button
           v-if="isRecording && !processing"
@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 withDefaults(defineProps<{
+  remaining: number
   show: boolean;
   isRecording: boolean;
   processing: boolean;
