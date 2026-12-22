@@ -1,8 +1,11 @@
 import { useVoiceRecorder } from '@/composables/useVoiceRecorder';
 import { voiceApi, type VoiceExpenseResult } from '@/api/voice';
 
-export function useVoiceExpenseRecording() {
-  const { isRecording, isSupported, start, stop, cancel } = useVoiceRecorder();
+export function useVoiceExpenseRecording(onLimit: () => void) {
+  const { remaining, isRecording, isSupported, start, stop, cancel } = useVoiceRecorder(() => {
+    showToast('录音已达 30 秒，请核对识别内容')
+    onLimit()
+  })
   const processing = ref(false);
 
   const finishRecording = async (): Promise<VoiceExpenseResult | null> => {
@@ -67,6 +70,7 @@ export function useVoiceExpenseRecording() {
   };
 
   return {
+    remaining,
     isRecording,
     isSupported,
     processing,

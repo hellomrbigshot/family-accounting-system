@@ -1,3 +1,4 @@
+import { ledgerSummary } from './ledger'
 import type { AssistantSession } from './expense'
 import axios from '@/utils/axios'
 import { useCategoryStore } from '@/stores/category'
@@ -8,12 +9,16 @@ import { type Bucket, compute, periodBounds } from '@/utils/ledgerMath'
 export { queryFields, type Query, type Group } from './queryFilters'
 const money = (n:number) => formatNumberWithSeparator(n / 100)
 
-export async function parseSearch(text: string, previous?: Query): Promise<Query> {
+export class QueryClarification extends Error {
+  constructor(message:string, readonly pending?:string) { super(message) }
+}
+export async function parseSearch(text: string, previous?: Query, pending?:string): Promise<Query> {
   const store = useCategoryStore()
   if (!store.allCategoriesForMapping.length) await store.fetchAllCategoriesForMapping()
   const categories = store.allCategoriesForMapping.filter(c => c.type === 'expense').map(c => c.name)
-  const { data } = await axios.post('/voice/assistant', { readOnly: true, text, previous, categories }, { timeout: 60000 })
-  if (data.action !== 'query') throw Error(data.message || '请换一种说法查询')
+  const history = previous?.plan ? { plan:previous.plan } : previous?.entryIds ? undefined : previous
+  const { data } = await axios.post('/voice/assistant', { readOnly:true, text, pending, previous:history, categories }, { timeout:60000 })
+  if (data.action !== 'query') throw new QueryClarification(data.message || '请换一种说法查询',data.pending)
   return queryFields(data)
 }
 function percent(rate:number | null) {
@@ -21,24 +26,34 @@ function percent(rate:number | null) {
 }
 export async function summarize(q: Query, session?: AssistantSession) {
   const store = useCategoryStore()
+  if(q.plan) return ledgerSummary(q,session)
   const filters = queryFilters(q)
   const entries = q.metric === 'entries'
   const comparing = Boolean(q.compareStart && q.compareEnd)
   const frequency = q.metric === 'count'
   const group = entries ? 'entry' : comparing ? 'category' :
     q.group === 'week' ? 'day' : q.group === 'quarter' ? 'month' : q.group
-  const scopedShare = q.share && group === 'category' && !comparing && (filters.category || filters.categories?.length)
-  async function load(start:string, end:string) {
+  const hasCategory = Boolean(filters.category || filters.categories?.length)
+  const otherFilters = Boolean(q.tagId || q.tagIds?.length || q.amountOperator || q.ranges?.length || q.keyword ||
+    q.excludeKeywords?.length || q.excludeCategories?.length || q.excludeTags?.length || q.regular || q.extraOnly)
+  const shareAll = q.share && (q.shareAll || !hasCategory && otherFilters)
+  const scopedShare = q.share && group === 'category' && !comparing && hasCategory && !shareAll
+  async function load(start:string, end:string, all=false) {
     const { data } = await axios.get<{ rows:Bucket[] }>('/expenses/stats', { ...session, params:{
-      ...filters, ...(scopedShare && {category:undefined,categories:undefined}), tags:q.tagId || filters.tags, group,startDate:start,endDate:end+'T23:59:59.999Z',
+      ...(!all && { ...filters, ...(scopedShare && {category:undefined,categories:undefined}), tags:q.tagId || filters.tags }),
+      group,startDate:start,endDate:end+'T23:59:59.999Z',
       ...(entries && { limit:q.limit || 10, order:q.order || 'desc' })
     } })
     return data.rows
   }
-  const [data,baseline] = await Promise.all([load(q.start,q.end),comparing ? load(q.compareStart!,q.compareEnd!) : []])
+  const [data,baseline,all] = await Promise.all([
+    load(q.start,q.end), comparing ? load(q.compareStart!,q.compareEnd!) : [],
+    shareAll ? load(q.start,q.end,true) : undefined
+  ])
   const selected = new Set(filters.categories || [filters.category])
   const result = compute(q,scopedShare ? data.filter(row=>selected.has(row._id)) : data,baseline)
-  const denominator = data.reduce((sum,row)=>sum+(frequency ? row.count : row.cents),0)
+  const denominator = (all || data).reduce((sum,row)=>sum+(frequency ? row.count : row.cents),0)
+  const singleCategory = !!filters.category && !q.share && group === 'category'
   const shareLabel = (n:number) => denominator ? Number((100*n/denominator).toFixed(1))+'%' : '分母为零，无法计算'
   const { total,count,mean,divisor,previousTotal,previousCount,delta,rate } = result
   const names = new Map([...store.categories,...store.allCategoriesForMapping].map(c => [c.id,c.name]))
@@ -55,6 +70,7 @@ export async function summarize(q: Query, session?: AssistantSession) {
     const note = entries ? b.date?.slice(0,10) + ' · ' + (names.get(b.category || '') || '未分类') :
       comparing ? display(b.before) + ' → ' + display(b.value) + ' · ' + percent(b.rate) :
       q.metric === 'average' ? b.count + ' 笔 · 笔均' :
+      singleCategory ? (frequency ? '¥' + money(b.cents) : b.count + ' 笔') :
       group === 'category' && denominator ?
         (frequency ? '¥' + money(b.cents) : b.count + ' 笔') + ' · 占 ' + shareLabel(b.value) : ''
     return { label,key:b._id,note,count:b.count,width:b.width,delta:b.delta,
@@ -84,14 +100,23 @@ export async function summarize(q: Query, session?: AssistantSession) {
   } else if (['monthlyAverage','dailyAverage','average'].includes(q.metric || '')) {
     const unit = q.metric === 'monthlyAverage' ? '月' : q.metric === 'dailyAverage' ? '日' : '笔'
     headline = unit + '均 ¥' + money(mean)
-    insight = '合计 ¥'+money(total)+' ÷ '+divisor+' '+unit+(unit==='笔'?'':'，含零消费周期，首尾按所选日期计算')
+    insight = !divisor ? '没有匹配支出，无法计算笔均' : '合计 ¥'+money(total)+' ÷ '+divisor+' '+unit+(unit==='笔'?'':'，含零消费周期，首尾按所选日期计算')
   } else {
-    if (scopedShare) insight = '占相同条件下全部分类的 ' + shareLabel(frequency ? count : total) + '，全部分类共 ' + display(denominator)
+    if (singleCategory && count) insight = frequency ? '合计 ¥' + money(total) : '笔均 ¥' + money(mean)
+    if (shareAll) insight = '占同期全部支出的 ' + shareLabel(frequency ? count : total) + '，同期共 ' + display(denominator)
+    else if (scopedShare) insight = '占相同条件下全部分类的 ' + shareLabel(frequency ? count : total) + '，全部分类共 ' + display(denominator)
     if (frequency) headline = count + ' 笔'
-    if (!scopedShare && (q.limit || q.sort === 'value')) insight = '按' + (frequency?'笔数':'金额') + '排序，' + rank + '在前' +
+    if (!q.share && (q.limit || q.sort === 'value')) insight = '按' + (frequency?'笔数':'金额') + '排序，' + rank + '在前' +
       (q.limit ? '，展示前 '+q.limit+' 项，合计含全部匹配项' : '')
   }
-  return { rows, detail, range, count, total:money(total), headline, insight, comparing,
+  const singlePeak = !q.share && !entries && !comparing && q.limit === 1 && rows.length === 1 &&
+    (!q.metric || q.metric === 'total' || frequency)
+  if (singlePeak) {
+    headline = rows[0].label + ' ' + rows[0].value
+    const unit = {category:'分类',month:'月份',day:'日期',week:'周',quarter:'季度',year:'年份'}[q.group]
+    insight = (frequency ? '笔数' : '金额') + rank + '的' + unit + '，所有匹配支出共 ' + display(frequency ? count : total)
+  }
+  return { rows, detail, range, count, total:money(total), headline, insight, comparing, singlePeak,
     previous:comparing ? detailLink(q,filters.category,q.compareStart,q.compareEnd) : undefined,
-    advanced:comparing || entries || (!!q.metric && q.metric !== 'total'), entries }
+    advanced:singlePeak || comparing || entries || (!!q.metric && q.metric !== 'total'), entries }
 }

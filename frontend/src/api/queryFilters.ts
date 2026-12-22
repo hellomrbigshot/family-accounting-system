@@ -6,6 +6,9 @@ export type Group = 'category' | 'month' | 'day' | 'week' | 'quarter' | 'year'
 export type Metric = 'total' | 'count' | 'entries' | 'average' | 'dailyAverage' | 'monthlyAverage'
 type Amount = Pick<ExpenseQuery, 'amountOperator' | 'amountValue' | 'ranges'>
 export interface Query extends Amount {
+  plan?: {start:string,end:string,group:Group,metric:Metric,share?:string,where?:unknown,limit?:number}
+  patch?: {kind:string,value?:string,group?:Group,start?:string,end?:string}
+  ledger?: import('./ledger').LedgerResult
   start: string
   end: string
   group: Group
@@ -25,6 +28,7 @@ export interface Query extends Amount {
   excludeKeywords?: string[]
   entryIds?: string[]
   share?: boolean
+  shareAll?: boolean
   metric?: Metric
   sort?: 'default' | 'growth' | 'rate' | 'value'
   limit?: number
@@ -44,6 +48,8 @@ export function amountLabel(q: Amount) {
     ? '单笔 ' + symbols[q.amountOperator] + ' ¥' + formatNumberWithSeparator(q.amountValue) : ''
 }
 export function filterLabel(q: Query) {
+  if(q.ledger) return q.ledger.filter
+  if(q.entryIds) return "查账入选明细"
   return [q.category || q.categories?.join('、'),
     q.excludeCategories?.length && '排除分类 ' + q.excludeCategories.join('、'),
     q.tag && '标签「' + q.tag + '」',
@@ -108,8 +114,8 @@ export function routeFilters(params: Record<string, unknown>): Partial<Query> {
 export function queryFields(q: Query): Query {
   const { start,end,group,category,keyword,regular,extraOnly,tag,tagId,amountOperator,amountValue,
     categories,excludeCategories,tags,tagIds,excludeTags,excludeTagIds,tagMatch,excludeKeywords,ranges,
-    share,metric,sort,limit,order,compareStart,compareEnd } = q
-  return { start,end,group,category,keyword,regular,extraOnly,tag,tagId,amountOperator,amountValue,
+    share,shareAll,metric,sort,limit,order,compareStart,compareEnd } = q
+  return { plan:q.plan,start,end,group,category,keyword,regular,extraOnly,tag,tagId,amountOperator,amountValue,
     categories,excludeCategories,tags,tagIds,excludeTags,excludeTagIds,tagMatch,excludeKeywords,ranges,
-    share,metric,sort,limit,order,compareStart,compareEnd }
+    share,shareAll,metric,sort,limit,order,compareStart,compareEnd }
 }

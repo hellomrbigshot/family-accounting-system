@@ -3,13 +3,14 @@
     <div class="headline">
       <small>{{ report.range }}</small>
       <h2>{{ report.headline }}</h2>
-      <p><template v-if="query.metric !== 'count'">{{ report.count }} 笔 · </template>{{ report.insight }}</p>
+      <p><template v-if="query.metric !== 'count' && !report.singlePeak">{{ report.count }} 笔 · </template>{{ report.insight }}</p>
     </div>
+    <router-link v-if="query.plan && report.count && !report.comparing" :to="report.detail">查看全部匹配明细 ›</router-link>
     <nav aria-label="分组方式">
       <button v-for="option in groups" :key="option.id"
         :aria-pressed="!report.comparing && !report.entries && query.group===option.id"
         @click="regroup(option.id)">{{ option.name }}</button>
-      <button :aria-pressed="query.regular" @click="emit('query',{ ...query,extraOnly:false, regular:!query.regular })">仅日常</button>
+      <button :aria-pressed="query.regular" @click="emit('query',{ ...query,patch:{kind:'extra',value:query.regular?'all':'regular'},extraOnly:false, regular:!query.regular })">仅日常</button>
     </nav>
     <small v-if="report.rows.length">{{ report.comparing ? '点分类查看本期，点基期核对上期' : '点选一行查看明细 · 仅显示有支出的分组' }}</small>
     <LedgerRows :report="report"/>
@@ -25,7 +26,7 @@ const groups: {id: Group;name:string}[] = [
   {id:'month',name:'月'}, {id:'quarter',name:'季'}, {id:'year',name:'年'}
 ]
 function regroup(group:Group) {
-  emit('query',{ ...props.query,group,share:false,metric:'total',sort:'default',order:'desc',
+  emit('query',{ ...props.query,patch:{kind:'group',group},group,share:false,metric:'total',sort:'default',order:'desc',
     limit:undefined,compareStart:undefined,compareEnd:undefined })
 }
 </script>

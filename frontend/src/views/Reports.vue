@@ -21,12 +21,12 @@
       </div>
       <van-skeleton v-if="loading" title :row="6" />
       <p v-else-if="failure" role="status">{{ failure }}</p>
-      <div v-else-if="report && !report.count && !report.comparing" class="empty-report">
+      <div v-else-if="report && !report.count && !report.comparing && !applied.share" class="empty-report">
         <van-icon name="chart-trending-o" size="30"/>
         <h2>这段时间没有匹配的支出</h2>
         <small>{{ report.range }}</small>
         <div>
-          <button v-if="applied.category || applied.regular || applied.keyword || applied.tagId || applied.extraOnly || applied.amountOperator || applied.ranges || applied.categories || applied.excludeCategories || applied.tagIds || applied.excludeTags || applied.excludeKeywords"
+          <button v-if="applied.plan || applied.category || applied.regular || applied.keyword || applied.tagId || applied.extraOnly || applied.amountOperator || applied.ranges || applied.categories || applied.excludeCategories || applied.tagIds || applied.excludeTags || applied.excludeKeywords"
             @click="analyze({start:applied.start,end:applied.end,group:applied.group,category:'',regular:false,keyword:''})">清除筛选</button>
           <button v-else-if="applied.start !== periods[2].start" @click="period(12)">查看近一年</button>
           <button v-else @click="custom=true; showStartDatePicker=true">换个时间</button>
@@ -132,7 +132,6 @@ async function analyze(q: Query) {
   classic.value = false
   loading.value = true
   failure.value = ''
-  applied.value = q
   query.startDate = q.start
   query.endDate = q.end
   currentStartDate.value = q.start.split('-')
@@ -140,7 +139,10 @@ async function analyze(q: Query) {
   try {
     if (!categories.allCategoriesForMapping.length) await categories.fetchAllCategoriesForMapping()
     const result = await summarize(q)
-    if (id === revision) report.value = result
+    if (id === revision) {
+      applied.value = q
+      report.value = result
+    }
   } catch {
     if (id === revision) failure.value = '分析加载失败，请重新选择时间范围'
   } finally {
@@ -153,7 +155,7 @@ function period(months:number) {
     end:dayjs().format('YYYY-MM-DD'), group:months===1?'category':'month', category:'',keyword:'',regular:false })
 }
 function handleSearch() {
-  analyze({ ...applied.value,start:query.startDate,end:query.endDate,
+  analyze({ ...applied.value,patch:{kind:'period',start:query.startDate,end:query.endDate},start:query.startDate,end:query.endDate,
     compareStart:undefined,compareEnd:undefined,sort:'default' })
 }
 async function toggleClassic() {

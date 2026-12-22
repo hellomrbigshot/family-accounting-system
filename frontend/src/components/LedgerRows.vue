@@ -25,7 +25,7 @@
 import type { summarize } from '@/api/insights'
 const props = defineProps<{ report:Awaited<ReturnType<typeof summarize>>, compact?:boolean }>()
 const expanded = ref(false)
-const page = computed(() => props.compact ? 5 : 12)
+const page = computed(() => props.compact ? (props.report.entries ? 10 : 5) : 12)
 const visible = computed(() => expanded.value ? props.report.rows : props.report.rows.slice(0,page.value))
 watch(() => props.report, () => { expanded.value = false })
 </script>

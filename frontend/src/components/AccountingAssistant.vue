@@ -1,6 +1,6 @@
 <template>
   <section class="assistant" data-testid="assistant"
-    :data-update-busy="busy || mic.isRecording.value || !!input.trim() || settings || !!editing || receipts.some(r => !r.id)">
+    :data-update-busy="busy || !!input.trim() || settings || !!editing || receipts.some(r => !r.id)">
     <header class="mast">
       <span class="spark" aria-hidden="true">✦</span>
       <strong>家庭助手</strong>
@@ -25,13 +25,14 @@
       <p>{{ insight }}</p>
       <small v-if="weekly">{{ weekly }}</small>
       <div v-if="!turns.length" class="actions prompts">
-        <button :disabled="busy" @click="send('本月各分类花了多少？')">本月分类</button>
-        <button :disabled="busy" @click="send('近半年每月支出趋势？')">半年趋势</button>
-        <button :disabled="busy" @click="send('今天共花了多少钱？')">今日开销</button>
+        <button :disabled="busy" @click="quick('本月分类')">本月分类</button>
+        <button :disabled="busy" @click="quick('半年趋势')">半年趋势</button>
+        <button :disabled="busy" @click="quick('今日开销')">今日开销</button>
       </div>
     </div>
-    <div v-if="turns.length || busy" class="thread" aria-live="polite">
-      <header><b>本次对话</b><button :disabled="busy" @click="endChat">结束</button></header>
+    <div v-if="turns.length || processing" class="thread" aria-live="polite">
+      <header><b>本次对话</b>
+        <button v-if="pending" :disabled="busy" @click="pending=undefined">放弃待补充问题</button><button :disabled="busy" @click="endChat">结束</button></header>
       <article v-for="turn in turns" :key="turn.id">
         <p class="question">{{ turn.text }}</p>
         <div v-if="turn.report" class="panel result">
@@ -44,6 +45,8 @@
           </router-link>
           <LedgerRows compact :report="turn.report"/>
           <div v-if="turn.id === active && previous" class="actions">
+            <button v-for="filter in removable" :key="filter.key" :disabled="busy"
+              @click="refine('清除'+filter.label+'限制', {patch:{kind:'remove',value:filter.key}})">清除{{ filter.label }} ×</button>
             <button :disabled="busy" @click="refine('按天看趋势', { group:'day', share:false, metric:'total', order:'desc', limit:undefined, sort:'default', compareStart:undefined, compareEnd:undefined })">按天看趋势</button>
             <button v-if="!previous.regular && !previous.extraOnly" :disabled="busy"
               @click="refine('排除额外支出', { regular: true })">排除额外支出</button>
@@ -69,7 +72,7 @@
           </div>
         </div>
       </article>
-      <p v-if="busy" class="brief">✦ 正在处理…</p>
+      <p v-if="processing" class="brief">✦ 正在处理…</p>
       <div ref="bottom"></div>
     </div>
     <Teleport v-if="mounted" to="#home-composer">
@@ -81,11 +84,11 @@
         <small v-if="input.trim() || mic.isRecording.value" role="status">小额支出自动记入，可撤销 · 大额和疑似重复需确认</small>
         <form @submit.prevent="send()">
           <button type="button" data-testid="assistant-tools" :aria-expanded="tools" aria-label="更多记账方式"
-            :disabled="busy || mic.isRecording.value" @click="tools=!tools"><van-icon :name="tools?'cross':'plus'" /></button>
-          <input v-model="input" maxlength="500" aria-label="向家庭助手提问" :disabled="busy || mic.isRecording.value"
-            @focus="tools=false" :placeholder="mic.isRecording.value ? '正在聆听…' : busy ? '正在处理…' : previous ? '继续追问这份分析…' : '记一笔，或查账'">
+            :disabled="busy" @click="tools=!tools"><van-icon :name="tools?'cross':'plus'" /></button>
+          <input v-model="input" maxlength="500" aria-label="向家庭助手提问" :disabled="busy"
+            @focus="tools=false" :placeholder="mic.isRecording.value ? (mic.remaining.value <= 5 ? '剩余 ' + mic.remaining.value + ' 秒' : '正在聆听，最长 30 秒') : busy ? '正在处理…' : pending ? '补充查询条件…' : previous ? '继续追问这份分析…' : '记一笔，或查账'">
           <button v-if="mic.isRecording.value" type="button" @click="mic.cancel()">取消</button>
-          <button v-if="!input.trim() || mic.isRecording.value" type="button" class="primary" :disabled="busy" @click="record">
+          <button v-if="!input.trim() || mic.isRecording.value" type="button" class="primary" :disabled="processing" @click="record()">
             <van-icon name="audio" /> {{ mic.isRecording.value ? '结束发送' : '语音' }}
           </button>
           <button v-else class="primary" :disabled="busy">发送</button>
@@ -118,8 +121,9 @@ const auth = useAuthStore()
 const expenses = useExpenseStore()
 const categories = useCategoryStore()
 const session = useAssistantSession()
-const mic = useVoiceRecorder()
-const busy = ref(false)
+const mic = useVoiceRecorder(() => void record(true))
+const processing = ref(false)
+const busy = computed(() => processing.value || mic.isRecording.value)
 const input = ref('')
 type Turn = { id: number; text: string; notice?: string; report?: Awaited<ReturnType<typeof summarize>> }
 const tools = ref(false)
@@ -139,6 +143,7 @@ function reveal() {
 function endChat() {
   if (receipts.value.length && !window.confirm('结束后将清除本次对话和回执，已记账单保留。确定结束？')) return
   stopEdit()
+  pending.value=undefined
   turns.value = []
   receipts.value = []
   previous.value = undefined
@@ -157,6 +162,7 @@ function remember(value: string) {
 }
 const receipts = ref<Receipt[]>([])
 const previous = ref<Query>()
+const pending=ref<string>()
 
 const available = computed(() => categories.availableCategories.filter(c => c.type === 'expense'))
 const name = (id: string) => categories.categories.find(c => c.id === id)?.name || '未分类'
@@ -195,27 +201,48 @@ const weekly = computed(() => {
 async function query(q: Query) {
   const result = await summarize(q, session())
   session()
+  pending.value=undefined
   previous.value = queryFields(q)
   return result
+}
+const removable = computed(() => {
+  const where = previous.value?.plan?.where
+  const terms = where && typeof where === 'object' && 'all' in where && Array.isArray(where.all) ? where.all : [where]
+  return Object.entries({category:'分类',tag:'标签',memo:'备注',amount:'单笔金额'})
+    .filter(([key]) => terms.some(t => t && key in t))
+    .map(([key,label]) => ({key,label}))
+})
+function quick(text: '本月分类' | '半年趋势' | '今日开销') {
+  return run(async () => {
+    const today = dayjs(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' }))
+    const end = today.format('YYYY-MM-DD')
+    const trend = text === '半年趋势'
+    const start = text === '今日开销' ? end : today.subtract(trend ? 5 : 0, 'month').startOf('month').format('YYYY-MM-DD')
+    const report = await query({ start, end, group:trend?'month':'category', category:'', keyword:'', regular:false })
+    turns.value.push({ id: ++active.value, text, report })
+    reveal()
+  })
 }
 function refine(text: string, changes: Partial<Query>) {
   const current = previous.value
   if (!current) return
   return run(async () => {
-    const report = await query({ ...current, ...changes })
+    const patch = changes.patch ?? (current.plan ? changes.group ? {kind:'group',group:changes.group}
+      : {kind:'extra',value:changes.regular?'regular':'all'} : undefined)
+    const report = await query({ ...current, ...changes, patch })
     turns.value.push({ id: ++active.value, text, report })
     reveal()
   })
 }
 async function run(fn: () => Promise<void>) {
   if (busy.value) return
-  busy.value = true
+  processing.value = true
   try {
     session()
     await fn()
   } catch {
     if (mounted.value) showToast('操作未完成，请刷新并核对账本')
-  } finally { busy.value = false }
+  } finally { processing.value = false }
 }
 async function create(r: Receipt) {
   try {
@@ -223,6 +250,7 @@ async function create(r: Receipt) {
     session()
     if (!result.expense?.id) throw Error()
     r.id = result.expense.id
+    pending.value=undefined
     previous.value = undefined
   } catch {
     session()
@@ -240,6 +268,7 @@ function remove(r: Receipt) {
     if (r.id) {
       await expenseApi.delete(r.id, session())
       session()
+      pending.value=undefined
       previous.value = undefined
       emit('changed')
     }
@@ -275,6 +304,7 @@ async function edit(r: Receipt) {
   if (r.id) {
     await expenseApi.update(r.id, item, session())
     session()
+    pending.value=undefined
     previous.value = undefined
     emit('changed')
   }
@@ -310,11 +340,11 @@ async function add(items: Item[], text: string, followUp: boolean, turn: Turn) {
   }
   emit('changed')
 }
-function send(text = input.value.trim(), audio?: Blob) {
+function send(text = input.value.trim(), audio?: Blob, transcribeOnly = false) {
   return run(async () => {
     if (!audio && !text) return
     if (!available.value.length) return void showToast('请先启用支出分类')
-    const context = { text, categories: available.value.map(c => c.name),
+    const context = { text, transcribeOnly, pending:pending.value, categories: available.value.map(c => c.name),
       preference: key.value && localStorage.getItem(key.value), previous: previous.value }
     const form = new FormData()
     if (audio) {
@@ -325,7 +355,13 @@ function send(text = input.value.trim(), audio?: Blob) {
       ...session(), timeout: 60000, headers: audio ? { 'Content-Type': 'multipart/form-data' } : {}
     })
     session()
-    const followUp = Boolean(previous.value)
+    if (transcribeOnly) {
+      input.value = data.text
+      showToast('录音已达 30 秒，请核对后发送')
+      return
+    }
+    const followUp = Boolean(previous.value || pending.value)
+    if (data.action !== 'query') pending.value=data.pending
     if (data.action === 'add' || data.action === 'correct') previous.value = undefined
     tools.value = false
     turns.value.push({ id: ++active.value, text: data.text })
@@ -346,12 +382,24 @@ function send(text = input.value.trim(), audio?: Blob) {
     if (!audio && input.value.trim() === text) input.value = ''
   })
 }
-async function record() {
+async function record(timedOut = false) {
+  if (processing.value) return
+  processing.value = true
+  let audio: Blob
   try {
-    if (!mic.isRecording.value) return await mic.start()
-    const audio = await mic.stop()
-    await send('', audio)
-  } catch { showToast('请检查麦克风权限') }
+    if (!mic.isRecording.value) {
+      tools.value = false
+      return await mic.start()
+    }
+    timedOut ||= mic.atLimit()
+    audio = await mic.stop()
+  } catch {
+    return showToast('请检查麦克风权限')
+  } finally {
+    processing.value = false
+  }
+  if (audio.size < 1000) return showToast('录音太短，请重试')
+  await send('', audio, timedOut)
 }
 </script>
 

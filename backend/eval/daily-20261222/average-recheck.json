@@ -1,0 +1,286 @@
+[
+  {
+    "version": "new",
+    "i": 11,
+    "type": "查账",
+    "text": "这个月餐饮花了多少钱？",
+    "calls": 1,
+    "usage": [
+      {
+        "model": "deepseek-flash",
+        "total": 407,
+        "input": 359,
+        "output": 48,
+        "cached": 0
+      }
+    ],
+    "output": "{\"action\":\"query\",\"version\":2,\"mode\":\"new\",\"plan\":{\"start\":\"2026-12-01\",\"end\":\"2026-12-22\",\"group\":\"category\",\"metric\":\"total\",\"where\":{\"category\":\"餐饮\"}}}",
+    "result": {
+      "action": "query",
+      "plan": {
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "where": {
+          "category": "餐饮"
+        }
+      },
+      "start": "2026-12-01",
+      "end": "2026-12-22",
+      "group": "category",
+      "metric": "total",
+      "share": false,
+      "regular": false,
+      "category": "",
+      "keyword": "",
+      "actual": {
+        "ids": "ACDGL",
+        "total": 18150,
+        "count": 5,
+        "mean": 3630
+      }
+    },
+    "ok": true
+  },
+  {
+    "version": "new",
+    "i": 12,
+    "type": "追问",
+    "text": "那上个月呢？",
+    "calls": 1,
+    "usage": [
+      {
+        "model": "deepseek-flash",
+        "total": 548,
+        "input": 508,
+        "output": 40,
+        "cached": 0
+      }
+    ],
+    "output": "{\"action\":\"query\",\"version\":2,\"mode\":\"refine\",\"changes\":[{\"op\":\"period\",\"value\":[\"2026-11-01\",\"2026-11-30\"]}]}",
+    "result": {
+      "action": "query",
+      "plan": {
+        "start": "2026-11-01",
+        "end": "2026-11-30",
+        "group": "category",
+        "metric": "total",
+        "where": {
+          "category": "餐饮"
+        }
+      },
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "group": "category",
+      "metric": "total",
+      "share": false,
+      "regular": false,
+      "category": "",
+      "keyword": "",
+      "actual": {
+        "ids": "HIJ",
+        "total": 11400,
+        "count": 3,
+        "mean": 3800
+      }
+    },
+    "ok": true
+  },
+  {
+    "version": "new",
+    "i": 13,
+    "type": "追问",
+    "text": "平均每笔多少钱？",
+    "calls": 1,
+    "usage": [
+      {
+        "model": "deepseek-flash",
+        "total": 535,
+        "input": 508,
+        "output": 27,
+        "cached": 256
+      }
+    ],
+    "output": "{\"action\":\"query\",\"version\":2,\"mode\":\"refine\",\"changes\":[{\"op\":\"metric\",\"value\":\"average\"}]}",
+    "result": {
+      "action": "query",
+      "plan": {
+        "start": "2026-11-01",
+        "end": "2026-11-30",
+        "group": "category",
+        "metric": "average",
+        "where": {
+          "category": "餐饮"
+        }
+      },
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "group": "category",
+      "metric": "average",
+      "share": false,
+      "regular": false,
+      "category": "",
+      "keyword": "",
+      "actual": {
+        "ids": "HIJ",
+        "total": 11400,
+        "count": 3,
+        "mean": 3800
+      }
+    },
+    "ok": true
+  },
+  {
+    "version": "new",
+    "i": 14,
+    "type": "查账",
+    "text": "这个月交通花了多少？",
+    "calls": 1,
+    "usage": [
+      {
+        "model": "deepseek-flash",
+        "total": 407,
+        "input": 359,
+        "output": 48,
+        "cached": 128
+      }
+    ],
+    "output": "{\"action\":\"query\",\"version\":2,\"mode\":\"new\",\"plan\":{\"start\":\"2026-12-01\",\"end\":\"2026-12-22\",\"group\":\"category\",\"metric\":\"total\",\"where\":{\"category\":\"交通\"}}}",
+    "result": {
+      "action": "query",
+      "plan": {
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "where": {
+          "category": "交通"
+        }
+      },
+      "start": "2026-12-01",
+      "end": "2026-12-22",
+      "group": "category",
+      "metric": "total",
+      "share": false,
+      "regular": false,
+      "category": "",
+      "keyword": "",
+      "actual": {
+        "ids": "BEMN",
+        "total": 8400,
+        "count": 4,
+        "mean": 2100
+      }
+    },
+    "ok": true
+  },
+  {
+    "version": "new",
+    "i": 15,
+    "type": "追问",
+    "text": "只看单笔超过20元的",
+    "calls": 1,
+    "usage": [
+      {
+        "model": "deepseek-flash",
+        "total": 651,
+        "input": 619,
+        "output": 32,
+        "cached": 128
+      }
+    ],
+    "output": "{\"action\":\"query\",\"version\":2,\"mode\":\"refine\",\"changes\":[{\"op\":\"amount\",\"value\":{\"op\":\"gt\",\"value\":20}}]}",
+    "result": {
+      "action": "query",
+      "plan": {
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "total",
+        "where": {
+          "all": [
+            {
+              "category": "交通"
+            },
+            {
+              "amount": {
+                "op": "gt",
+                "value": 20
+              }
+            }
+          ]
+        }
+      },
+      "start": "2026-12-01",
+      "end": "2026-12-22",
+      "group": "category",
+      "metric": "total",
+      "share": false,
+      "regular": false,
+      "category": "",
+      "keyword": "",
+      "actual": {
+        "ids": "EM",
+        "total": 7000,
+        "count": 2,
+        "mean": 3500
+      }
+    },
+    "ok": true
+  },
+  {
+    "version": "new",
+    "i": 16,
+    "type": "追问",
+    "text": "一共有几笔？",
+    "calls": 1,
+    "usage": [
+      {
+        "model": "deepseek-flash",
+        "total": 549,
+        "input": 522,
+        "output": 27,
+        "cached": 384
+      }
+    ],
+    "output": "{\"action\":\"query\",\"version\":2,\"mode\":\"refine\",\"changes\":[{\"op\":\"metric\",\"value\":\"count\"}]}",
+    "result": {
+      "action": "query",
+      "plan": {
+        "start": "2026-12-01",
+        "end": "2026-12-22",
+        "group": "category",
+        "metric": "count",
+        "where": {
+          "all": [
+            {
+              "category": "交通"
+            },
+            {
+              "amount": {
+                "op": "gt",
+                "value": 20
+              }
+            }
+          ]
+        }
+      },
+      "start": "2026-12-01",
+      "end": "2026-12-22",
+      "group": "category",
+      "metric": "count",
+      "share": false,
+      "regular": false,
+      "category": "",
+      "keyword": "",
+      "actual": {
+        "ids": "EM",
+        "total": 7000,
+        "count": 2,
+        "mean": 3500
+      }
+    },
+    "ok": true
+  }
+]

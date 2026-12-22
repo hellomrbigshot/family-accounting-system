@@ -162,17 +162,18 @@ CI 不跑 E2E；本地 / 发版前执行。
 | AC-8 | automated | assistant.sh 暂停解析，模拟离页取消和 Cookie 变化，确认无新增写入 |
 | AC-9 | automated | expenseStats.test.ts 验证多分类 ObjectId 条件与非法输入，分页合计另用临时数据库复核 |
 | AC-10 | verify-only | [部署检查](scenarios/assistant.md)，实际触发依赖 GitHub 和生产环境，避免测试发布 |
-| AC-11 | automated | assistant.test.ts 覆盖阈值解析与追问，expenseStats.test.ts 断言先按单笔筛选再聚合，assistant.sh 回归原问题 |
+| AC-11 | automated | ledger.test.ts 覆盖阈值解析与追问，expenseStats.test.ts 断言先按单笔筛选再聚合，assistant.sh 回归原问题 |
 | AC-12 | automated | assistant.sh 检查条件和全部明细链接，ledger.sh 核对统计请求、分组下钻及分页金额条件；[边界复核](scenarios/assistant.md) |
-| AC-13 | automated | queryPlan.test.ts、expenseStats.test.ts 检查时段和多条件匹配，ledger.sh 核对统计、明细与分页的标签、金额、备注和额外支出条件 |
-| AC-14 | automated | assistant.sh 检查按天和仅日常不重复调用模型，queryPlan.test.ts 检查追问与清除 |
-| AC-15 | automated | queryPlan.test.ts 检查不支持的口径、跨家庭标签与未落实的条件，另见[场景](scenarios/assistant.md) |
-| AC-16 | automated | queryPlan.test.ts、expenseStats.test.ts 检查分类、标签、排除、区间并集与交集 |
+| AC-13 | automated | queryDates.test.ts、expenseStats.test.ts 检查时段和多条件匹配，ledger.sh 核对统计、明细与分页的标签、金额、备注和额外支出条件 |
+| AC-14 | automated | assistant.sh 检查按天和仅日常不重复调用模型，ledger.test.ts 检查追问与清除 |
+| AC-15 | automated | assistant.test.ts 检查误写入，ledger.test.ts 拒绝未知标签和遗漏条件，另见[场景](scenarios/assistant.md) |
+| AC-16 | automated | ledger.test.ts、expenseStats.test.ts 检查分类、标签、排除、区间并集与交集 |
 | AC-17 | automated | ledger.sh 检查单笔链接与分类占比，ledgerMath.test.mjs 检查笔数排行，expenseStats.test.ts 检查先筛选再排名 |
 | AC-18 | automated | ledgerMath.test.mjs 验证跨年周、季度、零消费周期及均值，ledger.sh 检查半年月均 |
-| AC-19 | automated | queryPlan.test.ts 检查比较日期，ledgerMath.test.mjs 覆盖增量、增幅及零基期，ledger.sh 核对两期明细链接 |
-| AC-20 | automated | assistant.sh、ledger.sh 覆盖追问与明细，queryPlan.test.ts 检查歧义及条件继承，另见[隔离复核](scenarios/assistant.md) |
-| AC-21 | automated | queryPlan.test.ts 核对带引号的追问、清除排行、离散金额、千分位多区间、分类占比及指定月份对比 |
+| AC-19 | automated | ledger.test.ts 检查比较日期，ledgerMath.test.mjs 覆盖增量、增幅及零基期，ledger.sh 核对两期明细链接 |
+| AC-20 | automated | assistant.sh、ledger.sh 覆盖追问与明细，ledger.test.ts 检查歧义及条件继承，另见[隔离复核](scenarios/assistant.md) |
+| AC-21 | automated | ledger.test.ts 核对引号备注、清除排行、离散金额、区间并集、占比和基期 |
+| AC-22 | automated | ledger.test.ts 覆盖年度单笔排行、笔数边界和复合条件。assistant.sh 模拟响应检查十笔展示与链接 |
 
 ### 首页对话改版
 
@@ -247,3 +248,53 @@ CI 不跑 E2E；本地 / 发版前执行。
 |---|---|---|
 | I1 | automated | auth.sh 校验登录标识与 SVG 引用一致、两种 favicon 可解码、安装图标尺寸符合清单 |
 | I2 | verify-only | 离线读取、遮罩裁切与视觉辨识需要生产包和浏览器模拟，见 scenarios/pwa.md |
+
+### 家庭助手查账 V2 · 2026-12-22
+
+| AC | 覆盖 | 断言 |
+|---|---|---|
+| AC-23 | automated | ledger.test.ts 覆盖指标与分组，固定查询由 assistant.sh 覆盖 |
+| AC-24 | automated | queryDates.test.ts、ledger.test.ts 核对日期、金额和排名笔数 |
+| AC-25 | automated | ledger.test.ts 核对继承、排名和取消对比 |
+| AC-26 | automated | ledger-plan.sh、assistant.sh 复核明细，assistant.test.ts 保护写入意图 |
+| AC-27 / Q1 | automated | ledger.test.ts 拒绝丢失条件，ledger-plan.sh 对照固定账本 |
+| AC-28 / Q2 | automated | ledger.test.ts 连续追问、切换统计、对比清除，ledger-plan.sh 独立 F01–05 的实际选集 |
+| AC-29 / Q3 | automated | pnpm test:e2e ledger-plan 启动本机临时 mongod，D01–20 逐笔、合计、分母、行明细与分页 |
+| AC-30 / Q4 | automated | ledger.test.ts 非法字段、只读防写、超时截断与引用隔离，ledger-plan.sh 跨家庭 X |
+| AC-31 / Q5 | automated | assistant.sh 断言 V2 分月榜、总链接及行链接和旧统计兼容，ledger.sh 覆盖报表与支出页。真实麦克风与模型效果另行验证 |
+
+### 家庭助手语义与追问复核
+
+| AC | 覆盖 | 断言 |
+|---|---|---|
+| AC-32 | automated | ledger.test.ts、ledger-plan.sh 覆盖比较、分母、选集及排序。旧版模型实验仅作历史记录 |
+| AC-33 | automated | ledger.test.ts 覆盖类别增删、标签交并、取消占比、待澄清与历史隔离、清除排名与冲突 |
+| AC-34 | automated | ledger.test.ts 复核金额临界值和误删标签，ledger-plan.sh 复核隔离明细，assistant.sh 与 ledger.sh 检查浏览器流程 |
+
+### 多轮待澄清与长对话（历史版本）
+
+AC-35 至 AC-45 对应已退役的多轮草稿和复核实验，原始成绩和限制见助手 GREEN.md。当前自动化覆盖见 AC-46 起。
+
+### 家庭助手单次规划
+
+| AC | 覆盖 | 断言 |
+|---|---|---|
+| AC-46 | automated | assistant.sh 校验快捷查询与切换分组不调用模型、日期和支出类型。复杂组合删除仅允许独立维度 |
+| AC-47 | automated | backend/src/controllers/simpleAssistant.test.ts 模拟模型，检查调用上限、澄清和失败路径 |
+| AC-48 | automated | assistant.sh 模拟麦克风和时钟，倒计时后转写回填，手动结束仍可发送。真实设备收音质量需真机验证 |
+| AC-49 | automated | ledger.test.ts 与 simpleAssistant.test.ts 检查单次规划、非法输出拒绝、条件清除、金额区间和精确计算 |
+| AC-50 | automated | conversation.test.ts 验证过期及归属，simpleAssistant.test.ts 验证一次澄清。pnpm test:e2e dialogue 检查重述、重试与取消 |
+| AC-51 | automated | simpleAssistant.test.ts 校验上月餐饮改笔均保留日期与分类、114 元三笔得到 38 元、仅一次调用。真实模型复测记录见 backend/eval/daily-20261222/average-recheck.json |
+| AC-52 | automated | ledger.test.ts 校验从快捷查询继续追问。assistant.sh、ledger.sh 验证快捷查询、预设报表及明细入口 |
+| AC-53 | automated | queryDates.test.ts 覆盖账期。assistant.test.ts 拒绝误记账。ledger.test.ts 与 ledger-plan.sh 检查边界、排名、筛选及家庭隔离 |
+| AC-54 | automated | ledger.test.ts 模拟漏上限、错开闭边界、否定和并集，校验有效双阈值与多区间 |
+| AC-55 | automated | ledger.test.ts 校正今天与本年度，检查最高和最低五笔数量、方向 |
+| AC-56 | automated | simpleAssistant.test.ts 验证收入、结余、余额和剩余预算零模型调用 |
+| AC-57 | automated | simpleAssistant.test.ts 验证标签 ID 与家庭及名称一致，pnpm test:e2e ledger-refresh 从标签入口提交 |
+| AC-58 | automated | pnpm test:e2e ledger-refresh 模拟编辑和删除，检查统计、明细 ID 和助手请求次数 |
+| AC-59 | automated | ledger.test.ts 覆盖月初连续七天和明确本月同期两种基期 |
+| AC-60 | automated | ledger.test.ts 检查周内日期、年度子区间和周初环比 |
+| AC-61 | automated | ledger.test.ts 检查清除分类后两类占比分母的处理 |
+| AC-62 | automated | ledger.test.ts 分别检查分类并集、金额并集及错误交集 |
+| AC-63 | automated | assistant.sh 检查录音互斥、超时仅回填和手动结束发送 |
+| AC-64 | automated | assistant.test.ts 区分星期消费、余额宝支付和统计问题 |
