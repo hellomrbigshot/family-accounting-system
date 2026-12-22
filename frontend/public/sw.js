@@ -1,4 +1,4 @@
-const CACHE_NAME = 'family-accounting-v1-0-1';
+const CACHE_NAME = 'family-accounting-v1-0-2';
 const OFFLINE_URL = '/offline.html';
 
 // 需要预缓存的资源

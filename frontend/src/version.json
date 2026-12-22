@@ -1,7 +1,7 @@
 {
-  "version": "1.0.1",
-  "buildTime": "2026-12-21T15:48:52.974Z",
-  "buildNumber": "60",
-  "gitCommit": "main-016d100",
+  "version": "1.0.2",
+  "buildTime": "2026-12-22T02:22:33.893Z",
+  "buildNumber": "61",
+  "gitCommit": "main-198a88f",
   "environment": "ci"
 }
